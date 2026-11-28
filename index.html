@@ -125,6 +125,9 @@
   .stat b { color: var(--ink); font-size: 18px; }
   .share { display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     background: #111; color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 700; margin-top: 14px; }
+  .share-img { display: block; width: 100%; height: auto; margin: 14px 0 0; border: 1px solid var(--line); border-radius: 6px; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  button.share { border: none; cursor: pointer; font: inherit; font-weight: 700; }
   label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
   footer { max-width: 680px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--muted); }
   footer p { margin: 4px 0; }
@@ -147,7 +150,7 @@
 
   <section id="play">
     <h1>パスワードを設定してください。</h1>
-    <p class="lead">セキュリティ向上のため、パスワードには以下の条件があります。条件は順次追加されます。<br><span id="today"></span></p>
+    <p class="lead">セキュリティ向上のため、パスワードには以下の条件があります。条件は順次追加されます。</p>
 
     <div class="card">
       <div class="sticky">
@@ -181,7 +184,12 @@
       <p class="stat" id="resultStat"></p>
       <label class="chk"><input type="checkbox" id="includePw"> シェアにパスワードを含める</label>
       <p class="note" style="margin-top:2px">※ゲーム内で作ったパスワードです。実際に使っているパスワードは共有しないでください。</p>
-      <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェアする</a>
+      <img id="shareImg" class="share-img" alt="結果画像">
+      <div class="share-row">
+        <button class="share" id="imgShareBtn" type="button" hidden>画像付きでシェア</button>
+        <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェアする</a>
+      </div>
+      <p><a class="btn-link" id="imgSave" href="#" download="password-game-result.png">結果画像を保存する</a></p>
       <p><button class="btn-link" id="again" type="button">最初からやり直す</button></p>
     </div>
   </section>
@@ -327,6 +335,7 @@ const PARAMS = {
 };
 function toHalf(str) { return str.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
 function toFull(str) { return String(str).replace(/[0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0)); }
+const D = '[0-9０-９]', HY = '[-－‐−]';
 function numberRuns(s) { return (s.match(/[0-9０-９]+/g) || []).map(r => Number(toHalf(r))); }
 function dayNumber(dt) { return Math.floor(Date.UTC(dt.y, dt.m - 1, dt.d) / 864e5); }
 function patternFor(dt) { return PATTERN_NAMES[dayNumber(dt) % 3]; }
@@ -340,7 +349,7 @@ function commonRules(dt) {
     { text: '8文字以上にしてください。', test: s => chars(s).length >= 8 },
     { text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
     { text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
-    { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1', test: s => RE.half.test(s) && RE.full.test(s) },
+    { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1。スマホでは、日本語キーボードで数字を打つと変換候補に全角が出ます。', test: s => RE.half.test(s) && RE.full.test(s) },
     { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]゙/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]゚/u.test(n); } },
     { text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
     { text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
@@ -365,7 +374,7 @@ function patternRules(name, dt) {
       { text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
       { text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
       kigo, kanji,
-      { text: '郵便番号を「〒123-4567」の形で、半角で含めてください。', test: s => /〒[0-9]{3}-[0-9]{4}/.test(s) },
+      { text: '郵便番号を「〒123-4567」の形で含めてください。', hint: '「〒」は「ゆうびん」と打って変換すると出ます。', test: s => new RegExp('〒' + D + '{3}' + HY + D + '{4}').test(s) },
       maru, maxLen,
     ];
   }
@@ -375,10 +384,10 @@ function patternRules(name, dt) {
       sum,
       { text: '九九の七の段の答えを、数字で含めてください。', hint: '例：7×2の答えなら「14」', test: s => numberRuns(s).some(n => n >= 7 && n <= 63 && n % 7 === 0) },
       { text: '今日の曜日を漢字で含めてください。', hint: '例：月曜日', test: s => s.includes(youbi) },
-      { text: '「々」を使った言葉を含めてください。', hint: '例：人々', test: s => /\p{Script=Han}々/u.test(s) },
+      { text: '「々」を使った言葉を含めてください。', hint: '例：「ひとびと」と打って変換すると「人々」になります。', test: s => /\p{Script=Han}々/u.test(s) },
       kigo, kanji,
-      { text: '携帯電話番号を「090-1234-5678」の形で、半角で含めてください。', hint: '070・080・090のどれかで始めてください。', test: s => /0[789]0-[0-9]{4}-[0-9]{4}/.test(s) },
-      { text: '最後は全角の「！」で終わらせてください。', test: s => s.endsWith('！') },
+      { text: '携帯電話番号を「090-1234-5678」の形で含めてください。', hint: '070・080・090のどれかで始めてください。', test: s => new RegExp('[0０][7-9７-９][0０]' + HY + D + '{4}' + HY + D + '{4}').test(s) },
+      { text: '最後は「！」で終わらせてください。', test: s => s.endsWith('！') || s.endsWith('!') },
       maxLen,
     ];
   }
@@ -389,7 +398,7 @@ function patternRules(name, dt) {
     { text: '今月を和風月名で含めてください。', hint: '例：1月なら「睦月」', test: s => s.includes(wafu) },
     { text: '令和以外の元号を2つ含めてください。', hint: '明治・大正・昭和・平成から', test: s => OLD_ERAS.filter(e => s.includes(e)).length >= 2 },
     kigo, kanji,
-    { text: '今年の西暦を、半角4桁で含めてください。', test: s => s.includes(String(dt.y)) },
+    { text: '今年の西暦を、4桁の数字で含めてください。', hint: '全角・半角どちらでもかまいません。', test: s => toHalf(s).includes(String(dt.y)) },
     maru, maxLen,
   ];
 }
@@ -481,6 +490,71 @@ function makeRules(now) {
     return (h ? h + '時間' : '') + mi + '分' + String(se).padStart(2, '0') + '秒';
   }
 
+  // ---- result image (1200x630, drawn on a canvas) ----
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const lines = []; let line = '';
+    for (const ch of Array.from(text)) {
+      if (ctx.measureText(line + ch).width > maxW) { lines.push(line); line = ch; } else line += ch;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…'; }
+    return lines;
+  }
+  function makeResultImage(r, getText) {
+    const W = 1200, H = 630, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const F = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif';
+    const navy = '#1f3a5f', ink = '#1d2433', muted = '#5b6577';
+    const tone = r.success ? '#2f7d4f' : '#c0392b';
+    g.fillStyle = '#eef1f5'; g.fillRect(0, 0, W, H);
+    g.fillStyle = navy; g.fillRect(0, 0, W, 84);
+    g.fillStyle = '#fff'; g.font = '700 32px ' + F; g.textBaseline = 'middle';
+    g.fillText('かんたん会員サービス', 48, 43);
+    g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録', W - 48, 43); g.textAlign = 'left';
+    // card
+    g.fillStyle = '#fff'; g.strokeStyle = '#cfd6df'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect ? g.roundRect(48, 112, W - 96, 470, 12) : g.rect(48, 112, W - 96, 470); g.fill(); g.stroke();
+    g.fillStyle = tone; g.fillRect(48, 112, 10, 470);
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = muted; g.font = '26px ' + F;
+    g.fillText('新規会員登録の結果', 96, 172);
+    g.fillStyle = tone; g.font = '800 76px ' + F;
+    g.fillText(r.success ? 'パスワード登録 完了' : 'パスワード登録 失敗', 96, 262);
+    g.fillStyle = ink; g.font = '700 50px ' + F;
+    g.fillText(r.success ? '全' + r.total + '条件をクリア' : '条件 ' + r.reached + ' / ' + r.total + ' で力尽きました', 96, 350);
+    g.font = '30px ' + F; g.fillStyle = ink;
+    const detail = r.success ? '所要時間 ' + r.time : (r.stuckLabel ? '敗因：' + r.stuckLabel : '経過時間 ' + r.time);
+    wrapLines(g, detail, W - 96 - 300, 2).forEach((ln, i) => g.fillText(ln, 96, 418 + i * 44));
+    // stamp
+    g.save(); g.translate(W - 210, 330); g.rotate(-0.21);
+    g.strokeStyle = tone; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 78, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = tone; g.font = '800 64px ' + F; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(r.success ? '完了' : '失敗', 0, 4);
+    g.restore();
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.strokeStyle = '#e3e7ed'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, 512); g.lineTo(W - 96, 512); g.stroke();
+    g.fillStyle = navy; g.font = '700 30px ' + F; g.fillText('パスワードを設定してください。', 96, 556);
+    g.fillStyle = muted; g.font = '24px ' + F; g.textAlign = 'right';
+    g.fillText(r.success ? 'あなたはクリアできますか？' : 'あなたは何番まで行けますか？', W - 96, 556);
+    const img = $('shareImg'), save = $('imgSave'), btn = $('imgShareBtn');
+    img.src = c.toDataURL('image/png');
+    save.href = img.src;
+    btn.hidden = true;
+    if (c.toBlob && navigator.canShare) {
+      c.toBlob(blob => {
+        if (!blob) return;
+        const file = new File([blob], 'password-game-result.png', { type: 'image/png' });
+        try {
+          if (!navigator.canShare({ files: [file] })) return;
+        } catch (e) { return; }
+        btn.hidden = false;
+        btn.onclick = () => { navigator.share({ files: [file], text: getText() }).catch(() => {}); };
+      }, 'image/png');
+    }
+  }
+
   function showResult(success) {
     finished = true;
     const elapsed = startedAt ? Date.now() - startedAt : 0;
@@ -506,14 +580,18 @@ function makeRules(now) {
         (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '');
     const updateShare = () => {
       let text = success
-        ? rules.dateLabel + 'の「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-        : rules.dateLabel + 'の「パスワードを設定してください。」で、条件' + reached + 'まで粘って登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
+        ? '「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
+        : '「パスワードを設定してください。」で、条件' + reached + 'まで粘って登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
+      text += success ? '\nあなたはクリアできますか？' : '\nあなたは何番まで行けますか？';
       if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
       const url = location.href.split('#')[0];
+      shareText = text + '\n' + url;
       $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
     };
+    let shareText = '';
     $('includePw').onchange = updateShare;
     updateShare();
+    makeResultImage({ success, reached, total: rules.length, stuckLabel, time: fmt(elapsed), dateLabel: rules.dateLabel }, () => shareText);
     clearSave();
     window.scrollTo(0, 0);
   }
@@ -523,14 +601,11 @@ function makeRules(now) {
   $('again').addEventListener('click', () => {
     pw.value = ''; pw2.value = ''; revealed = 0; startedAt = null; finished = false;
     rules = makeRules();
-    showToday();
     $('result').hidden = true; $('play').hidden = false;
     document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i === 0 ? 'done' : (i === 1 ? 'on' : ''); });
     clearSave(); evaluate(); pw.focus();
   });
 
-  function showToday() { $('today').textContent = '※' + rules.dateLabel + 'の条件です。後半の条件は日によって変わります。'; }
-  showToday();
   load();
   evaluate();
 })();

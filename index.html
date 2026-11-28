@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パスワードを設定してください。</title>
+<meta name="description" content="理不尽なルールが1つずつ増えていく、日本語のパスワード設定ゲーム。">
+<style>
+  :root {
+    color-scheme: light;
+    --navy: #1f3a5f;
+    --navy-2: #2c5282;
+    --bg: #eef1f5;
+    --card: #ffffff;
+    --line: #cfd6df;
+    --ink: #1d2433;
+    --muted: #5b6577;
+    --ok: #2f7d4f;
+    --ok-bg: #eaf6ee;
+    --ng: #c0392b;
+    --ng-bg: #fdecea;
+    --req: #d6332a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  header.site {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: #fff; color: var(--navy);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 14px;
+  }
+  .site-name { font-weight: 700; letter-spacing: .04em; }
+  .site-sub { font-size: 12px; opacity: .8; margin-left: auto; }
+  main { max-width: 680px; margin: 0 auto; padding: 16px 12px 48px; }
+  .steps {
+    display: flex; gap: 4px; margin: 4px 0 16px; padding: 0; list-style: none;
+    font-size: 12px;
+  }
+  .steps li {
+    flex: 1; text-align: center; padding: 6px 4px;
+    background: #dfe4eb; color: var(--muted);
+    clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 8% 50%);
+  }
+  .steps li:first-child { clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%); }
+  .steps li.on { background: var(--navy-2); color: #fff; font-weight: 700; }
+  .steps li.done { background: #b9c6d8; color: var(--navy); }
+  h1 {
+    font-size: 20px; margin: 0 0 4px; padding-left: 10px;
+    border-left: 5px solid var(--navy-2);
+  }
+  .lead { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    padding: 16px;
+  }
+  .field-label { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; }
+  .req {
+    background: var(--req); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 1px 6px; border-radius: 3px;
+  }
+  .sticky {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--card); padding-top: 4px; padding-bottom: 8px;
+  }
+  textarea {
+    width: 100%; min-height: 64px; resize: vertical;
+    font: inherit; font-size: 18px; line-height: 1.5;
+    padding: 10px 12px; border: 1px solid #9aa6b6; border-radius: 4px;
+    background: #fffef5; color: var(--ink);
+    word-break: break-all;
+  }
+  textarea:focus { outline: 3px solid #9cc0ff; border-color: var(--navy-2); }
+  .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .meters { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .meters b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meters .over b { color: var(--ng); }
+  .rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .rule {
+    border: 1px solid var(--line); border-left-width: 5px; border-radius: 4px;
+    padding: 10px 12px; background: #fff;
+  }
+  .rule.new { animation: drop .25s ease-out; }
+  @keyframes drop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .rule.ok { border-color: #b8dcc5; border-left-color: var(--ok); background: var(--ok-bg); }
+  .rule.ng { border-color: #f0c4bf; border-left-color: var(--ng); background: var(--ng-bg); }
+  .rule-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .rule.ok .rule-head { color: var(--ok); }
+  .rule.ng .rule-head { color: var(--ng); }
+  .rule-text { margin: 2px 0 0; font-size: 15px; }
+  .rule-hint { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .confirm { margin-top: 12px; padding: 12px; border: 2px solid var(--navy-2); border-radius: 4px; background: #f4f8ff; }
+  .confirm[hidden] { display: none; }
+  .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 4px; padding: 10px 18px;
+    border: 1px solid var(--navy-2);
+  }
+  .btn-primary { background: var(--navy-2); color: #fff; font-weight: 700; min-width: 160px; }
+  .btn-primary:disabled { background: #a9b4c3; border-color: #a9b4c3; cursor: not-allowed; }
+  .btn-link { background: none; border: none; color: var(--navy-2); text-decoration: underline; padding: 6px 0; font-size: 13px; }
+  .done-card { text-align: center; }
+  .done-card h2 { font-size: 20px; margin: 4px 0 8px; }
+  .done-pw {
+    background: #f6f7f9; border: 1px solid var(--line); border-radius: 4px;
+    padding: 10px; margin: 12px 0; word-break: break-all; font-size: 16px; text-align: left;
+  }
+  .stat { font-size: 14px; color: var(--muted); }
+  .stat b { color: var(--ink); font-size: 18px; }
+  .share { display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    background: #111; color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 700; margin-top: 14px; }
+  label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  footer { max-width: 680px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--muted); }
+  footer p { margin: 4px 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="logo" aria-hidden="true">か</div>
+  <div class="site-name">かんたん会員サービス</div>
+  <div class="site-sub">安心・安全・確実</div>
+</header>
+
+<main>
+  <ol class="steps" id="steps">
+    <li class="done">1. お客様情報</li>
+    <li class="on">2. パスワード設定</li>
+    <li>3. 登録完了</li>
+  </ol>
+
+  <section id="play">
+    <h1>パスワードを設定してください。</h1>
+    <p class="lead">セキュリティ向上のため、パスワードには以下の条件があります。条件は順次追加されます。</p>
+
+    <div class="card">
+      <div class="sticky">
+        <label class="field-label" for="pw"><span class="req">必須</span>パスワード</label>
+        <textarea id="pw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="パスワードを入力"></textarea>
+        <div class="meters" id="meters"></div>
+      </div>
+      <p class="note">※ご本人確認のため、パスワードは表示されたままになります。</p>
+
+      <div class="confirm" id="confirmBox" hidden>
+        <label class="field-label" for="pw2"><span class="req">必須</span>パスワード（確認用）</label>
+        <textarea id="pw2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="確認のため、もう一度入力してください"></textarea>
+        <p class="note" id="confirmNote">※確認用パスワードは貼り付けできません。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn-link" id="giveup" type="button">登録をやめる</button>
+        <button class="btn-primary" id="submit" type="button" disabled>登録する</button>
+      </div>
+      <ul class="rules" id="rules" aria-live="polite"></ul>
+
+
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card done-card">
+      <h2 id="resultTitle">登録が完了しました</h2>
+      <p id="resultLead" class="stat"></p>
+      <div class="done-pw" id="resultPw"></div>
+      <p class="stat" id="resultStat"></p>
+      <label class="chk"><input type="checkbox" id="includePw"> シェアにパスワードを含める</label><br>
+      <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェアする</a>
+      <p><button class="btn-link" id="again" type="button">最初からやり直す</button></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>これはゲームです。実在のサービスではなく、入力した内容はどこにも送信されません（進み具合はこの端末にだけ保存されます）。</p>
+  <p>neal.fun の「The Password Game」に影響を受けて作りました。</p>
+</footer>
+
+<script>
+/* ==== RULES:BEGIN ==== */
+const ETO = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const KANSUJI = ['〇','一','二','三','四','五','六','七','八','九','十'];
+
+const PREFS = [
+  ['北海道',['札幌']],['青森県',['青森']],['岩手県',['盛岡']],['宮城県',['仙台']],['秋田県',['秋田']],
+  ['山形県',['山形']],['福島県',['福島']],['茨城県',['水戸']],['栃木県',['宇都宮']],['群馬県',['前橋']],
+  ['埼玉県',['さいたま']],['千葉県',['千葉']],['東京都',['東京','新宿']],['神奈川県',['横浜']],['新潟県',['新潟']],
+  ['富山県',['富山']],['石川県',['金沢']],['福井県',['福井']],['山梨県',['甲府']],['長野県',['長野']],
+  ['岐阜県',['岐阜']],['静岡県',['静岡']],['愛知県',['名古屋']],['三重県',['津']],['滋賀県',['大津']],
+  ['京都府',['京都']],['大阪府',['大阪']],['兵庫県',['神戸']],['奈良県',['奈良']],['和歌山県',['和歌山']],
+  ['鳥取県',['鳥取']],['島根県',['松江']],['岡山県',['岡山']],['広島県',['広島']],['山口県',['山口']],
+  ['徳島県',['徳島']],['香川県',['高松']],['愛媛県',['松山']],['高知県',['高知']],['福岡県',['福岡']],
+  ['佐賀県',['佐賀']],['長崎県',['長崎']],['熊本県',['熊本']],['大分県',['大分']],['宮崎県',['宮崎']],
+  ['鹿児島県',['鹿児島']],['沖縄県',['那覇']]
+];
+
+const YOJI = ('一期一会 一石二鳥 十人十色 七転八起 七転八倒 起承転結 試行錯誤 自業自得 温故知新 以心伝心 臨機応変 弱肉強食 ' +
+  '前代未聞 自画自賛 半信半疑 一生懸命 一所懸命 大器晩成 単刀直入 天真爛漫 有言実行 不言実行 心機一転 異口同音 ' +
+  '因果応報 花鳥風月 喜怒哀楽 起死回生 危機一髪 空前絶後 公明正大 言語道断 五里霧中 再三再四 三寒四温 四苦八苦 ' +
+  '自給自足 四面楚歌 取捨選択 首尾一貫 千差万別 先手必勝 創意工夫 大同小異 適材適所 電光石火 東奔西走 独立独歩 ' +
+  '二束三文 日進月歩 馬耳東風 八方美人 百発百中 不老不死 付和雷同 粉骨砕身 本末転倒 無我夢中 明鏡止水 優柔不断 ' +
+  '油断大敵 用意周到 理路整然 老若男女 和洋折衷 一網打尽 一騎当千 一長一短 一刀両断 一朝一夕 一進一退 意気投合 ' +
+  '意味深長 右往左往 海千山千 我田引水 完全無欠 奇想天外 急転直下 群雄割拠 才色兼備 春夏秋冬 東西南北 森羅万象 ' +
+  '正真正銘 絶体絶命 千載一遇 大胆不敵 朝令暮改 猪突猛進 天下無双 抱腹絶倒 満場一致 竜頭蛇尾 臥薪嘗胆 一心同体 ' +
+  '一喜一憂 一挙両得 三日坊主 十中八九 八方塞 開口一番 公私混同 晴耕雨読 切磋琢磨 美辞麗句 無病息災 家内安全 商売繁盛').split(' ');
+
+const KIGO = {
+  '春': '桜 花見 春風 菜の花 梅 蛙 鶯 うぐいす 雛祭 ひな祭り 卒業 入学 蒲公英 たんぽぽ 春雨 霞 朧月 蝶 燕 土筆 つくし 椿 雪解 残雪 春一番 遠足 風船 蜆 チューリップ 春眠',
+  '夏': '花火 風鈴 蝉 せみ 向日葵 ひまわり 蛍 夕立 入道雲 紫陽花 あじさい 梅雨 金魚 浴衣 冷奴 扇風機 麦茶 祭 夏休み 海水浴 かき氷 蚊 団扇 うちわ 打水 青葉 若葉 新緑 鰻 日焼 虹 雷 ビール プール',
+  '秋': '紅葉 もみじ 月見 名月 秋刀魚 さんま 栗 柿 稲刈 案山子 かかし 赤とんぼ 蜻蛉 とんぼ 鈴虫 朝顔 西瓜 すいか 台風 野分 菊 銀杏 新米 松茸 秋風 夜長 運動会 芒 すすき 萩 天高し 七夕 コスモス',
+  '冬': '雪 霜 木枯 炬燵 こたつ 鍋 大根 蜜柑 みかん 年越 大晦日 除夜の鐘 正月 初日の出 餅 雑煮 年賀状 手袋 襟巻 マフラー 焚火 冬至 柚子湯 水仙 寒椿 氷 吹雪 霰 雪合戦 落葉 枯葉 時雨 毛布 スキー 白鳥 鰤 河豚 牡蠣 クリスマス 師走 おでん 鯛焼'
+};
+for (const k in KIGO) KIGO[k] = KIGO[k].split(' ');
+
+// Japan-time date parts. `now` can be injected for testing.
+function jpDate(now) {
+  const d = now || new Date();
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
+  const p = {};
+  for (const x of f.formatToParts(d)) if (x.type !== 'literal') p[x.type] = Number(x.value);
+  return { y: p.year, m: p.month, d: p.day };
+}
+function kanjiNum(n) { // 1..31
+  if (n <= 10) return KANSUJI[n];
+  const t = Math.floor(n / 10), o = n % 10;
+  return (t === 1 ? '' : KANSUJI[t]) + '十' + (o ? KANSUJI[o] : '');
+}
+// 二十四節気 (approximate fixed dates): 立春2/4 立夏5/5 立秋8/7 立冬11/7
+function season(dt) {
+  const md = dt.m * 100 + dt.d;
+  if (md >= 204 && md < 505) return '春';
+  if (md >= 505 && md < 807) return '夏';
+  if (md >= 807 && md < 1107) return '秋';
+  return '冬';
+}
+function chars(s) {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    return Array.from(new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(s), x => x.segment);
+  }
+  return Array.from(s);
+}
+const RE = {
+  hira: /\p{Script=Hiragana}/u,
+  kata: /\p{Script=Katakana}/u,
+  kanji: /\p{Script=Han}/u,
+  half: /[0-9]/,
+  full: /[０-９]/,
+};
+function digitSum(s) {
+  let t = 0;
+  for (const c of s) {
+    if (c >= '0' && c <= '9') t += c.charCodeAt(0) - 48;
+    else if (c >= '０' && c <= '９') t += c.charCodeAt(0) - 0xFF10;
+  }
+  return t;
+}
+function kanjiCount(s) { return chars(s).filter(c => RE.kanji.test(c)).length; }
+function hasPalindrome(s, min) {
+  const a = chars(s);
+  for (let i = 0; i < a.length; i++) {
+    for (let j = i + min - 1; j < a.length; j++) {
+      let ok = true;
+      for (let l = i, r = j; l < r; l++, r--) if (a[l] !== a[r]) { ok = false; break; }
+      if (ok) return true;
+    }
+  }
+  return false;
+}
+function prefWithCapital(s) {
+  for (const [pref, caps] of PREFS) {
+    let from = s.indexOf(pref);
+    while (from !== -1) {
+      const rest = s.slice(0, from) + '\u0000' + s.slice(from + pref.length);
+      if (caps.some(c => rest.includes(c))) return true;
+      from = s.indexOf(pref, from + 1);
+    }
+  }
+  return false;
+}
+
+const KANJI_TARGET = 20;
+const DIGIT_TARGET = 30;
+const MAX_LEN = 40;
+
+function makeRules(now) {
+  const dt = jpDate(now);
+  const eto = ETO[((dt.y - 4) % 12 + 12) % 12];
+  const reiwa = dt.y - 2018;
+  const reiwaRe = new RegExp('令和(' + reiwa + '|' + String(reiwa).replace(/[0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0)) + ')年');
+  const dateKanji = kanjiNum(dt.m) + '月' + kanjiNum(dt.d) + '日';
+  const sea = season(dt);
+  return [
+    { text: '8文字以上にしてください。', test: s => chars(s).length >= 8 },
+    { text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
+    { text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
+    { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1', test: s => RE.half.test(s) && RE.full.test(s) },
+    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return n.includes('゙') && n.includes('゚'); } },
+    { text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
+    { text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
+    { text: 'その都道府県の県庁所在地も含めてください。', hint: '「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
+    { text: '今年を和暦で含めてください。', hint: '例：平成〇年（数字は全角・半角どちらでも可）', test: s => reiwaRe.test(s) },
+    { text: '数字をすべて足すと、ちょうど' + DIGIT_TARGET + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === DIGIT_TARGET },
+    { text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
+    { text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
+    { text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
+    { text: '今の季節の季語を含めてください。', test: s => KIGO[sea].some(w => s.includes(w)) },
+    { text: '漢字をちょうど' + KANJI_TARGET + '文字にしてください。', test: s => kanjiCount(s) === KANJI_TARGET },
+    { text: '郵便番号を「〒123-4567」の形で、半角で含めてください。', test: s => /〒[0-9]{3}-[0-9]{4}/.test(s) },
+    { text: '最後は句点「。」で終わらせてください。', test: s => s.endsWith('。') },
+    { text: '全体を' + MAX_LEN + '文字以内にしてください。', test: s => chars(s).length <= MAX_LEN },
+  ];
+}
+/* ==== RULES:END ==== */
+
+(function () {
+  if (typeof document === 'undefined') return;
+  const $ = id => document.getElementById(id);
+  const pw = $('pw'), pw2 = $('pw2'), rulesEl = $('rules'), meters = $('meters');
+  const confirmBox = $('confirmBox'), submit = $('submit');
+  const KEY = 'jp-password-game-v1';
+  let rules = makeRules();
+  let revealed = 0;          // number of rules shown
+  let composing = false;
+  let startedAt = null;
+  let finished = false;
+
+  function load() {
+    try {
+      const st = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (st && !st.finished) {
+        pw.value = st.pw || '';
+        revealed = st.revealed || 0;
+        startedAt = st.startedAt || null;
+      }
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ pw: pw.value, revealed, startedAt, finished })); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+  function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function evaluate() {
+    const s = pw.value;
+    if (s.length && !startedAt) startedAt = Date.now();
+    if (s.length && revealed === 0) revealed = 1;
+    // reveal next rules while everything shown passes
+    const before = revealed;
+    let res = rules.map(r => r.test(s));
+    while (revealed > 0 && revealed < rules.length && res.slice(0, revealed).every(Boolean)) revealed++;
+    const shown = rules.slice(0, revealed).map((r, i) => ({ r, i, ok: res[i] }));
+    // failing first (newest on top), then passing (newest on top)
+    const order = shown.filter(x => !x.ok).reverse().concat(shown.filter(x => x.ok).reverse());
+    rulesEl.innerHTML = order.map(({ r, i, ok }) =>
+      '<li class="rule ' + (ok ? 'ok' : 'ng') + (i >= before || (before === 1 && revealed === 1 && i === 0 && s.length <= 1) ? ' new' : '') + '" data-i="' + i + '">' +
+      '<div class="rule-head">' + (ok ? '✓ 条件' : '※ 条件') + (i + 1) + (ok ? '' : '　入力内容に誤りがあります') + '</div>' +
+      '<p class="rule-text">' + esc(r.text) + '</p>' +
+      (r.hint ? '<p class="rule-hint">' + esc(r.hint) + '</p>' : '') + '</li>').join('');
+
+    // meters, only for rules already revealed
+    const n = chars(s).length;
+    const m = ['<span>文字数 <b>' + n + '</b></span>'];
+    if (revealed >= 10) m.push('<span>数字の合計 <b>' + digitSum(s) + '</b></span>');
+    if (revealed >= 15) m.push('<span>漢字 <b>' + kanjiCount(s) + '</b>文字</span>');
+    meters.innerHTML = s.length ? m.join('') : '';
+
+    const allOk = revealed === rules.length && res.every(Boolean);
+    confirmBox.hidden = !allOk;
+    submit.disabled = !(allOk && pw2.value === s);
+    save();
+  }
+
+  pw.addEventListener('compositionstart', () => { composing = true; });
+  pw.addEventListener('compositionend', () => { composing = false; evaluate(); });
+  pw.addEventListener('input', () => { if (!composing) evaluate(); });
+  pw2.addEventListener('paste', e => {
+    e.preventDefault();
+    $('confirmNote').textContent = '※確認用パスワードは貼り付けできません。お手数ですが、手入力してください。';
+  });
+  pw2.addEventListener('drop', e => e.preventDefault());
+  pw2.addEventListener('input', evaluate);
+  pw2.addEventListener('compositionend', evaluate);
+
+  function fmt(ms) {
+    const t = Math.max(0, Math.round(ms / 1000));
+    const h = Math.floor(t / 3600), mi = Math.floor(t % 3600 / 60), se = t % 60;
+    return (h ? h + '時間' : '') + mi + '分' + String(se).padStart(2, '0') + '秒';
+  }
+
+  function showResult(success) {
+    finished = true;
+    const elapsed = startedAt ? Date.now() - startedAt : 0;
+    const reached = Math.max(revealed, 1);
+    $('play').hidden = true;
+    $('result').hidden = false;
+    document.querySelectorAll('#steps li').forEach((li, i) => {
+      li.className = success ? (i < 2 ? 'done' : 'on') : (i === 0 ? 'done' : (i === 1 ? 'on' : ''));
+    });
+    $('resultTitle').textContent = success ? '登録が完了しました' : '登録を中止しました';
+    $('resultLead').textContent = success
+      ? 'ご登録のメールアドレスに確認メールをお送りしました（実際には送りません）。'
+      : '入力内容は保存されていません。またのご利用をお待ちしております。';
+    $('resultPw').textContent = pw.value || '（未入力）';
+    $('resultStat').innerHTML = success
+      ? '所要時間 <b>' + fmt(elapsed) + '</b>'
+      : '到達した条件 <b>' + reached + '</b> / ' + rules.length + '　経過時間 <b>' + fmt(elapsed) + '</b>';
+    const updateShare = () => {
+      let text = success
+        ? '「パスワードを設定してください。」でパスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
+        : '「パスワードを設定してください。」で条件' + reached + 'まで粘って、登録をあきらめました';
+      if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
+      const url = location.href.split('#')[0];
+      $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+    };
+    $('includePw').onchange = updateShare;
+    updateShare();
+    clearSave();
+    window.scrollTo(0, 0);
+  }
+
+  submit.addEventListener('click', () => { if (!submit.disabled) showResult(true); });
+  $('giveup').addEventListener('click', () => showResult(false));
+  $('again').addEventListener('click', () => {
+    pw.value = ''; pw2.value = ''; revealed = 0; startedAt = null; finished = false;
+    rules = makeRules();
+    $('result').hidden = true; $('play').hidden = false;
+    document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i === 0 ? 'done' : (i === 1 ? 'on' : ''); });
+    clearSave(); evaluate(); pw.focus();
+  });
+
+  load();
+  evaluate();
+})();
+</script>
+</body>
+</html>

@@ -346,35 +346,35 @@ function commonRules(dt) {
   const reiwa = dt.y - 2018;
   const reiwaRe = new RegExp('令和(' + reiwa + '|' + toFull(reiwa) + ')年');
   return [
-    { text: '8文字以上にしてください。', test: s => chars(s).length >= 8 },
-    { text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
-    { text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
-    { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1。スマホでは、日本語キーボードで数字を打つと変換候補に全角が出ます。', test: s => RE.half.test(s) && RE.full.test(s) },
-    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]゙/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]゚/u.test(n); } },
-    { text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
-    { text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
-    { text: 'その都道府県の県庁所在地も含めてください。', hint: '都道府県名とは別に書いてください。「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
-    { text: '今年を和暦で含めてください。', hint: '例：平成〇年（数字は全角・半角どちらでも可）', test: s => reiwaRe.test(s) },
+    { short: '8文字以上', text: '8文字以上にしてください。', test: s => chars(s).length >= 8 },
+    { short: '数字を含む', text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
+    { short: 'ひら・カタ・漢字', text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
+    { short: '全角と半角の数字', text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1。スマホでは、日本語キーボードで数字を打つと変換候補に全角が出ます。', test: s => RE.half.test(s) && RE.full.test(s) },
+    { short: '濁音と半濁音', text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]゙/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]゚/u.test(n); } },
+    { short: '今年の干支', text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
+    { short: '都道府県名', text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
+    { short: '県庁所在地', text: 'その都道府県の県庁所在地も含めてください。', hint: '都道府県名とは別に書いてください。「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
+    { short: '今年の和暦', text: '今年を和暦で含めてください。', hint: '例：平成〇年（数字は全角・半角どちらでも可）', test: s => reiwaRe.test(s) },
   ];
 }
 
 function patternRules(name, dt) {
   const { T, K, L } = PARAMS[name];
   const sea = season(dt);
-  const sum = { text: '数字をすべて足すと、ちょうど' + T + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === T };
-  const kigo = { text: '今の季節の季語を含めてください。', test: s => KIGO[sea].some(w => s.includes(w)) };
-  const kanji = { text: '漢字をちょうど' + K + '文字にしてください。', hint: '「々」も漢字として数えます。', test: s => kanjiCount(s) === K };
-  const maxLen = { text: '全体を' + L + '文字以内にしてください。', test: s => chars(s).length <= L };
-  const maru = { text: '最後は句点「。」で終わらせてください。', test: s => s.endsWith('。') };
+  const sum = { short: '数字の合計' + T, text: '数字をすべて足すと、ちょうど' + T + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === T };
+  const kigo = { short: '季語', text: '今の季節の季語を含めてください。', test: s => KIGO[sea].some(w => s.includes(w)) };
+  const kanji = { short: '漢字ちょうど' + K + '字', text: '漢字をちょうど' + K + '文字にしてください。', hint: '「々」も漢字として数えます。', test: s => kanjiCount(s) === K };
+  const maxLen = { short: L + '文字以内', text: '全体を' + L + '文字以内にしてください。', test: s => chars(s).length <= L };
+  const maru = { short: '「。」で終わる', text: '最後は句点「。」で終わらせてください。', test: s => s.endsWith('。') };
   if (name === 'A') {
     const dateKanji = kanjiNum(dt.m) + '月' + kanjiNum(dt.d) + '日';
     return [
       sum,
-      { text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。同じ文字だけの繰り返しは不可。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
-      { text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
-      { text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
+      { short: '3文字以上の回文', text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。同じ文字だけの繰り返しは不可。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
+      { short: '日付を漢数字で', text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
+      { short: '四字熟語', text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
       kigo, kanji,
-      { text: '郵便番号を「〒123-4567」の形で含めてください。', hint: '「〒」は「ゆうびん」と打って変換すると出ます。', test: s => new RegExp('〒' + D + '{3}' + HY + D + '{4}').test(s) },
+      { short: '郵便番号', text: '郵便番号を「〒123-4567」の形で含めてください。', hint: '「〒」は「ゆうびん」と打って変換すると出ます。', test: s => new RegExp('〒' + D + '{3}' + HY + D + '{4}').test(s) },
       maru, maxLen,
     ];
   }
@@ -382,23 +382,23 @@ function patternRules(name, dt) {
     const youbi = YOUBI[weekday(dt)] + '曜日';
     return [
       sum,
-      { text: '九九の七の段の答えを、数字で含めてください。', hint: '例：7×2の答えなら「14」', test: s => numberRuns(s).some(n => n >= 7 && n <= 63 && n % 7 === 0) },
-      { text: '今日の曜日を漢字で含めてください。', hint: '例：月曜日', test: s => s.includes(youbi) },
-      { text: '「々」を使った言葉を含めてください。', hint: '例：「ひとびと」と打って変換すると「人々」になります。', test: s => /\p{Script=Han}々/u.test(s) },
+      { short: '九九・七の段', text: '九九の七の段の答えを、数字で含めてください。', hint: '例：7×2の答えなら「14」', test: s => numberRuns(s).some(n => n >= 7 && n <= 63 && n % 7 === 0) },
+      { short: '今日の曜日', text: '今日の曜日を漢字で含めてください。', hint: '例：月曜日', test: s => s.includes(youbi) },
+      { short: '「々」の言葉', text: '「々」を使った言葉を含めてください。', hint: '例：「ひとびと」と打って変換すると「人々」になります。', test: s => /\p{Script=Han}々/u.test(s) },
       kigo, kanji,
-      { text: '携帯電話番号を「090-1234-5678」の形で含めてください。', hint: '070・080・090のどれかで始めてください。', test: s => new RegExp('[0０][7-9７-９][0０]' + HY + D + '{4}' + HY + D + '{4}').test(s) },
-      { text: '最後は「！」で終わらせてください。', test: s => s.endsWith('！') || s.endsWith('!') },
+      { short: '携帯電話番号', text: '携帯電話番号を「090-1234-5678」の形で含めてください。', hint: '070・080・090のどれかで始めてください。', test: s => new RegExp('[0０][7-9７-９][0０]' + HY + D + '{4}' + HY + D + '{4}').test(s) },
+      { short: '「！」で終わる', text: '最後は「！」で終わらせてください。', test: s => s.endsWith('！') || s.endsWith('!') },
       maxLen,
     ];
   }
   const wafu = WAFU[dt.m - 1];
   return [
     sum,
-    { text: '5文字以上の回文を含めてください。', hint: '同じ文字だけの繰り返しは不可。例：「たけやぶやけた」', test: s => hasPalindrome(s, 5) },
-    { text: '今月を和風月名で含めてください。', hint: '例：1月なら「睦月」', test: s => s.includes(wafu) },
-    { text: '令和以外の元号を2つ含めてください。', hint: '明治・大正・昭和・平成から', test: s => OLD_ERAS.filter(e => s.includes(e)).length >= 2 },
+    { short: '5文字以上の回文', text: '5文字以上の回文を含めてください。', hint: '同じ文字だけの繰り返しは不可。例：「たけやぶやけた」', test: s => hasPalindrome(s, 5) },
+    { short: '和風月名', text: '今月を和風月名で含めてください。', hint: '例：1月なら「睦月」', test: s => s.includes(wafu) },
+    { short: '元号を2つ', text: '令和以外の元号を2つ含めてください。', hint: '明治・大正・昭和・平成から', test: s => OLD_ERAS.filter(e => s.includes(e)).length >= 2 },
     kigo, kanji,
-    { text: '今年の西暦を、4桁の数字で含めてください。', hint: '全角・半角どちらでもかまいません。', test: s => toHalf(s).includes(String(dt.y)) },
+    { short: '西暦4桁', text: '今年の西暦を、4桁の数字で含めてください。', hint: '全角・半角どちらでもかまいません。', test: s => toHalf(s).includes(String(dt.y)) },
     maru, maxLen,
   ];
 }
@@ -490,7 +490,146 @@ function makeRules(now) {
     return (h ? h + '時間' : '') + mi + '分' + String(se).padStart(2, '0') + '秒';
   }
 
-  // ---- result image (1200x630, drawn on a canvas) ----
+/* ==== QR:BEGIN ==== */
+  // Minimal QR Code encoder (byte mode, error correction level M, versions 1-10).
+  // Follows the standard construction; returns a square array of booleans (true = dark).
+  const QR = (() => {
+    const ECC_PER_BLOCK = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+    const NUM_BLOCKS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+    const rawModules = v => {
+      let r = (16 * v + 128) * v + 64;
+      if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+      return r;
+    };
+    const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * NUM_BLOCKS[v];
+    const gfMul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
+    const rsDivisor = n => {
+      const r = new Array(n).fill(0); r[n - 1] = 1; let root = 1;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) { r[j] = gfMul(r[j], root); if (j + 1 < n) r[j] ^= r[j + 1]; }
+        root = gfMul(root, 0x02);
+      }
+      return r;
+    };
+    const rsRemainder = (data, div) => {
+      const r = div.map(() => 0);
+      for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gfMul(c, f); }); }
+      return r;
+    };
+    const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  
+    function encode(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 1;
+      for (; ver <= 10; ver++) if (4 + (ver <= 9 ? 8 : 16) + bytes.length * 8 <= dataCodewords(ver) * 8) break;
+      if (ver > 10) throw new Error('text too long for QR');
+      // bit stream
+      const bb = [];
+      const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+      put(4, 4); put(bytes.length, ver <= 9 ? 8 : 16); bytes.forEach(b => put(b, 8));
+      const cap = dataCodewords(ver) * 8;
+      put(0, Math.min(4, cap - bb.length));
+      put(0, (8 - bb.length % 8) % 8);
+      for (let pad = 0xEC; bb.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+      const data = [];
+      for (let i = 0; i < bb.length; i += 8) data.push(parseInt(bb.slice(i, i + 8).join(''), 2));
+      // error correction + interleave
+      const nb = NUM_BLOCKS[ver], el = ECC_PER_BLOCK[ver], raw = Math.floor(rawModules(ver) / 8);
+      const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDivisor(el);
+      const blocks = [];
+      for (let i = 0, k = 0; i < nb; i++) {
+        const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length;
+        const ecc = rsRemainder(dat, div);
+        if (i < nShort) dat.push(0);
+        blocks.push(dat.concat(ecc));
+      }
+      const all = [];
+      for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+      // matrix
+      const size = ver * 4 + 17;
+      const m = Array.from({ length: size }, () => new Array(size).fill(false));
+      const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+      const setF = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+      for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      const finder = (cx, cy) => {
+        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+          const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+          if (x >= 0 && x < size && y >= 0 && y < size) setF(x, y, d !== 2 && d !== 4);
+        }
+      };
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      if (ver >= 2) {
+        const n = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+        const pos = [6];
+        for (let p = size - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+        pos.forEach((a, i) => pos.forEach((b, j) => {
+          if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }));
+      }
+      const drawFormat = mask => {
+        const d = (0 << 3) | mask; // level M = 0
+        let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        const b = ((d << 10) | r) ^ 0x5412;
+        for (let i = 0; i <= 5; i++) setF(8, i, bit(b, i));
+        setF(8, 7, bit(b, 6)); setF(8, 8, bit(b, 7)); setF(7, 8, bit(b, 8));
+        for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(b, i));
+        for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(b, i));
+        for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(b, i));
+        setF(8, size - 8, true);
+      };
+      drawFormat(0);
+      if (ver >= 7) {
+        let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+        const b = (ver << 12) | r;
+        for (let i = 0; i < 18; i++) { const x = size - 11 + i % 3, y = Math.floor(i / 3); setF(x, y, bit(b, i)); setF(y, x, bit(b, i)); }
+      }
+      let i = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+          const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+          if (!fn[y][x] && i < all.length * 8) { m[y][x] = bit(all[i >>> 3], 7 - (i & 7)); i++; }
+        }
+      }
+      const maskFn = [
+        (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+        (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+        (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0,
+      ];
+      const applyMask = k => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[k](x, y)) m[y][x] = !m[y][x]; };
+      // pick the mask with the lowest simple penalty (runs, 2x2 blocks, dark balance)
+      const penalty = () => {
+        let p = 0, dark = 0;
+        for (let y = 0; y < size; y++) for (let line = 0; line < 2; line++) {
+          let run = 1;
+          for (let x = 1; x <= size; x++) {
+            const same = x < size && (line ? m[x][y] === m[x - 1][y] : m[y][x] === m[y][x - 1]);
+            if (same) run++; else { if (run >= 5) p += run - 2; run = 1; }
+          }
+        }
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+          if (m[y][x]) dark++;
+          if (x < size - 1 && y < size - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
+        }
+        return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      };
+      let best = 0, bestP = Infinity;
+      for (let k = 0; k < 8; k++) {
+        applyMask(k); drawFormat(k);
+        const p = penalty(); if (p < bestP) { bestP = p; best = k; }
+        applyMask(k);
+      }
+      applyMask(best); drawFormat(best);
+      return m;
+    }
+    return { encode };
+  })();
+  /* ==== QR:END ==== */
+
+  const SITE_URL = 'https://yatti3g-byte.github.io/password-game/';
+
+  // ---- result image (1200x800, drawn on a canvas) ----
   function wrapLines(ctx, text, maxW, maxLines) {
     const lines = []; let line = '';
     for (const ch of Array.from(text)) {
@@ -500,44 +639,85 @@ function makeRules(now) {
     if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…'; }
     return lines;
   }
+  // attempts and personal best, kept on this device only
+  const STATS_KEY = 'jp-password-game-stats-v1';
+  function recordResult(success, reached) {
+    let st = { tries: 0, best: 0, clears: 0 };
+    try { st = Object.assign(st, JSON.parse(localStorage.getItem(STATS_KEY) || '{}')); } catch (e) {}
+    const score = success ? 99 : reached;
+    const isBest = score > st.best;
+    st.tries += 1; st.best = Math.max(st.best, score); if (success) st.clears += 1;
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+    return { tries: st.tries, best: st.best, clears: st.clears, isBest };
+  }
+
   function makeResultImage(r, getText) {
-    const W = 1200, H = 630, c = document.createElement('canvas');
+    const W = 1200, H = 1060, c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     const F = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif';
-    const navy = '#1f3a5f', ink = '#1d2433', muted = '#5b6577';
-    const tone = r.success ? '#2f7d4f' : '#c0392b';
+    const navy = '#1f3a5f', ink = '#1d2433', muted = '#5b6577', okC = '#2f7d4f', ngC = '#c0392b', grayC = '#b8c0cc';
+    const tone = r.success ? okC : ngC;
+    const rr = (x, y, w, h, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, rad); else g.rect(x, y, w, h); };
     g.fillStyle = '#eef1f5'; g.fillRect(0, 0, W, H);
+    // header
     g.fillStyle = navy; g.fillRect(0, 0, W, 84);
     g.fillStyle = '#fff'; g.font = '700 32px ' + F; g.textBaseline = 'middle';
     g.fillText('かんたん会員サービス', 48, 43);
     g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録', W - 48, 43); g.textAlign = 'left';
-    // card
-    g.fillStyle = '#fff'; g.strokeStyle = '#cfd6df'; g.lineWidth = 2;
-    g.beginPath(); g.roundRect ? g.roundRect(48, 112, W - 96, 470, 12) : g.rect(48, 112, W - 96, 470); g.fill(); g.stroke();
-    g.fillStyle = tone; g.fillRect(48, 112, 10, 470);
     g.textBaseline = 'alphabetic';
+    // card
+    const cardTop = 108, cardH = 750;
+    g.fillStyle = '#fff'; g.strokeStyle = '#cfd6df'; g.lineWidth = 2; rr(48, cardTop, W - 96, cardH, 12); g.fill(); g.stroke();
+    g.fillStyle = tone; g.fillRect(48, cardTop, 10, cardH);
+    // what happened, in one line a stranger can read
     g.fillStyle = muted; g.font = '26px ' + F;
-    g.fillText('新規会員登録の結果', 96, 172);
-    g.fillStyle = tone; g.font = '800 76px ' + F;
-    g.fillText(r.success ? 'パスワード登録 完了' : 'パスワード登録 失敗', 96, 262);
-    g.fillStyle = ink; g.font = '700 50px ' + F;
-    g.fillText(r.success ? '全' + r.total + '条件をクリア' : '条件 ' + r.reached + ' / ' + r.total + ' で力尽きました', 96, 350);
-    g.font = '30px ' + F; g.fillStyle = ink;
-    const detail = r.success ? '所要時間 ' + r.time : (r.stuckLabel ? '敗因：' + r.stuckLabel : '経過時間 ' + r.time);
-    wrapLines(g, detail, W - 96 - 300, 2).forEach((ln, i) => g.fillText(ln, 96, 418 + i * 44));
+    g.fillText('パスワードを作るだけのはずが、条件が' + r.total + '個も出てくる会員登録', 96, cardTop + 56);
+    g.fillStyle = tone; g.font = '800 70px ' + F;
+    g.fillText(r.success ? 'パスワード登録 完了' : 'パスワード登録 失敗', 96, cardTop + 140);
+    g.fillStyle = ink; g.font = '700 44px ' + F;
+    g.fillText(r.success ? '全' + r.total + '条件をクリア' : '条件 ' + r.reached + ' / ' + r.total + ' で力尽きました', 96, cardTop + 204);
     // stamp
-    g.save(); g.translate(W - 210, 330); g.rotate(-0.21);
-    g.strokeStyle = tone; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 78, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = tone; g.font = '800 64px ' + F; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.save(); g.translate(W - 200, cardTop + 150); g.rotate(-0.21);
+    g.strokeStyle = tone; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 88, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 74, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = tone; g.font = '800 60px ' + F; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(r.success ? '完了' : '失敗', 0, 4);
-    g.restore();
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.strokeStyle = '#e3e7ed'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, 512); g.lineTo(W - 96, 512); g.stroke();
-    g.fillStyle = navy; g.font = '700 30px ' + F; g.fillText('パスワードを設定してください。', 96, 556);
-    g.fillStyle = muted; g.font = '24px ' + F; g.textAlign = 'right';
-    g.fillText(r.success ? 'あなたはクリアできますか？' : 'あなたは何番まで行けますか？', W - 96, 556);
+    g.restore(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    // progress segments
+    const segY = cardTop + 250, segX = 96, segW = (W - 192 - (r.total - 1) * 6) / r.total;
+    r.items.forEach((it, i) => {
+      g.fillStyle = it.state === 'ok' ? okC : it.state === 'ng' ? ngC : '#e3e7ed';
+      rr(segX + i * (segW + 6), segY, segW, 18, 4); g.fill();
+    });
+    // rule checklist, two columns
+    const colW = (W - 192) / 2, rowH = 40, listY = segY + 66;
+    r.items.forEach((it, i) => {
+      const col = i < 9 ? 0 : 1, row = i % 9;
+      const x = 96 + col * colW, y = listY + row * rowH;
+      const mark = it.state === 'ok' ? '✓' : it.state === 'ng' ? '✗' : '・';
+      g.font = '700 26px ' + F; g.fillStyle = it.state === 'ok' ? okC : it.state === 'ng' ? ngC : grayC;
+      g.fillText(mark, x, y);
+      g.font = (it.state === 'ng' ? '700 ' : '') + '26px ' + F;
+      g.fillStyle = it.state === 'hidden' ? grayC : ink;
+      g.fillText((i + 1) + '. ' + (it.state === 'hidden' || it.secret ? '？？？' : it.label), x + 36, y);
+    });
+    // stats
+    const statY = listY + 9 * rowH + 24;
+    g.strokeStyle = '#e3e7ed'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, statY - 30); g.lineTo(W - 96, statY - 30); g.stroke();
+    g.fillStyle = ink; g.font = '28px ' + F;
+    const best = r.stats.best >= 99 ? 'クリア' : '条件' + r.stats.best;
+    g.fillText((r.success ? '所要時間 ' : '粘った時間 ') + r.time + '　｜　' + r.stats.tries + '回目の挑戦　｜　自己ベスト ' + best + (r.stats.isBest && r.stats.tries > 1 ? '（更新！）' : ''), 96, statY + 6);
+    // bottom band: QR + URL + challenge
+    const qr = QR.encode(SITE_URL), n = qr.length, qx = 48, qy = cardTop + cardH + 24, qs = 156;
+    g.fillStyle = '#fff'; g.fillRect(qx, qy, qs, qs);
+    const cell = Math.floor((qs - 14) / n), off = Math.floor((qs - cell * n) / 2);
+    g.fillStyle = '#000';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr[y][x]) g.fillRect(qx + off + x * cell, qy + off + y * cell, cell, cell);
+    g.fillStyle = navy; g.font = '700 34px ' + F;
+    g.fillText(r.success ? 'あなたはクリアできますか？' : 'あなたは何番まで行けますか？', qx + qs + 32, qy + 62);
+    g.fillStyle = muted; g.font = '26px ' + F;
+    g.fillText('「パスワードを設定してください。」 ' + SITE_URL.replace(/^https?:\/\//, ''), qx + qs + 32, qy + 110);
     const img = $('shareImg'), save = $('imgSave'), btn = $('imgShareBtn');
     img.src = c.toDataURL('image/png');
     save.href = img.src;
@@ -546,9 +726,7 @@ function makeRules(now) {
       c.toBlob(blob => {
         if (!blob) return;
         const file = new File([blob], 'password-game-result.png', { type: 'image/png' });
-        try {
-          if (!navigator.canShare({ files: [file] })) return;
-        } catch (e) { return; }
+        try { if (!navigator.canShare({ files: [file] })) return; } catch (e) { return; }
         btn.hidden = false;
         btn.onclick = () => { navigator.share({ files: [file], text: getText() }).catch(() => {}); };
       }, 'image/png');
@@ -564,6 +742,11 @@ function makeRules(now) {
     const stuck = failing.length ? failing[failing.length - 1] : null;
     const stuckLabel = stuck ? '条件' + (stuck.i + 1) + '「' + stuck.r.text.replace(/。$/, '') + '」'
       : (revealed === rules.length ? '確認用パスワードの入力' : '');
+    const SECRET_FROM = rules.length - 5; // the last 5 rules are never named in anything shared
+    const items = rules.map((r, i) => ({ label: r.short || r.text, secret: i >= SECRET_FROM, state: i >= revealed ? 'hidden' : (success || r.test(s0) ? 'ok' : 'ng') }));
+    const shareStuck = stuck ? '条件' + (stuck.i + 1) + (stuck.i >= SECRET_FROM ? '（内容はナイショ）' : '「' + stuck.r.text.replace(/。$/, '') + '」')
+      : (revealed === rules.length ? '確認用パスワードの入力' : '');
+    const stats = recordResult(success, reached);
     $('play').hidden = true;
     $('result').hidden = false;
     document.querySelectorAll('#steps li').forEach((li, i) => {
@@ -574,14 +757,15 @@ function makeRules(now) {
       ? 'ご登録のメールアドレスに確認メールをお送りしました（実際には送りません）。'
       : '入力内容は保存されていません。またのご利用をお待ちしております。';
     $('resultPw').textContent = pw.value || '（未入力）';
-    $('resultStat').innerHTML = success
+    $('resultStat').innerHTML = (success
       ? '所要時間 <b>' + fmt(elapsed) + '</b>'
       : '到達した条件 <b>' + reached + '</b> / ' + rules.length + '　経過時間 <b>' + fmt(elapsed) + '</b>' +
-        (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '');
+        (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '')) +
+      '<br>' + stats.tries + '回目の挑戦・自己ベスト ' + (stats.best >= 99 ? 'クリア' : '条件' + stats.best);
     const updateShare = () => {
       let text = success
         ? '「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-        : '「パスワードを設定してください。」で、条件' + reached + 'まで粘って登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
+        : '「パスワードを設定してください。」で、条件' + reached + '/' + rules.length + 'まで粘って登録をあきらめました' + (shareStuck ? '\n敗因：' + shareStuck : '');
       text += success ? '\nあなたはクリアできますか？' : '\nあなたは何番まで行けますか？';
       if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
       const url = location.href.split('#')[0];
@@ -591,7 +775,7 @@ function makeRules(now) {
     let shareText = '';
     $('includePw').onchange = updateShare;
     updateShare();
-    makeResultImage({ success, reached, total: rules.length, stuckLabel, time: fmt(elapsed), dateLabel: rules.dateLabel }, () => shareText);
+    makeResultImage({ success, reached, total: rules.length, time: fmt(elapsed), items, stats }, () => shareText);
     clearSave();
     window.scrollTo(0, 0);
   }

@@ -147,7 +147,7 @@
 
   <section id="play">
     <h1>パスワードを設定してください。</h1>
-    <p class="lead">セキュリティ向上のため、パスワードには以下の条件があります。条件は順次追加されます。</p>
+    <p class="lead">セキュリティ向上のため、パスワードには以下の条件があります。条件は順次追加されます。<br><span id="today"></span></p>
 
     <div class="card">
       <div class="sticky">
@@ -271,13 +271,14 @@ function digitSum(s) {
   return t;
 }
 function kanjiCount(s) { return chars(s).filter(c => RE.kanji.test(c)).length; }
+// a palindrome of at least `min` characters that uses at least 2 different characters
 function hasPalindrome(s, min) {
   const a = chars(s);
   for (let i = 0; i < a.length; i++) {
     for (let j = i + min - 1; j < a.length; j++) {
       let ok = true;
       for (let l = i, r = j; l < r; l++, r--) if (a[l] !== a[r]) { ok = false; break; }
-      if (ok) return true;
+      if (ok && new Set(a.slice(i, j + 1)).size >= 2) return true;
     }
   }
   return false;
@@ -314,37 +315,93 @@ function prefWithCapital(s) {
   return false;
 }
 
-const KANJI_TARGET = 20;
-const DIGIT_TARGET = 30;
-const MAX_LEN = 40;
+const WAFU = ['睦月','如月','弥生','卯月','皐月','水無月','文月','葉月','長月','神無月','霜月','師走'];
+const YOUBI = ['日','月','火','水','木','金','土'];
+const OLD_ERAS = ['明治','大正','昭和','平成'];
+const PATTERN_NAMES = ['A', 'B', 'C'];
+// difficulty knobs per pattern: digit-sum target, exact kanji count, max length
+const PARAMS = {
+  A: { T: 30, K: 20, L: 40 },
+  B: { T: 40, K: 16, L: 39 },
+  C: { T: 25, K: 20, L: 39 },
+};
+function toHalf(str) { return str.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
+function toFull(str) { return String(str).replace(/[0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0)); }
+function numberRuns(s) { return (s.match(/[0-9０-９]+/g) || []).map(r => Number(toHalf(r))); }
+function dayNumber(dt) { return Math.floor(Date.UTC(dt.y, dt.m - 1, dt.d) / 864e5); }
+function patternFor(dt) { return PATTERN_NAMES[dayNumber(dt) % 3]; }
+function weekday(dt) { return new Date(Date.UTC(dt.y, dt.m - 1, dt.d)).getUTCDay(); }
 
-function makeRules(now) {
-  const dt = jpDate(now);
+function commonRules(dt) {
   const eto = ETO[((dt.y - 4) % 12 + 12) % 12];
   const reiwa = dt.y - 2018;
-  const reiwaRe = new RegExp('令和(' + reiwa + '|' + String(reiwa).replace(/[0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0)) + ')年');
-  const dateKanji = kanjiNum(dt.m) + '月' + kanjiNum(dt.d) + '日';
-  const sea = season(dt);
+  const reiwaRe = new RegExp('令和(' + reiwa + '|' + toFull(reiwa) + ')年');
   return [
     { text: '8文字以上にしてください。', test: s => chars(s).length >= 8 },
     { text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
     { text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
     { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1', test: s => RE.half.test(s) && RE.full.test(s) },
-    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]\u3099/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]\u309A/u.test(n); } },
+    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]゙/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]゚/u.test(n); } },
     { text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
     { text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
     { text: 'その都道府県の県庁所在地も含めてください。', hint: '都道府県名とは別に書いてください。「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
     { text: '今年を和暦で含めてください。', hint: '例：平成〇年（数字は全角・半角どちらでも可）', test: s => reiwaRe.test(s) },
-    { text: '数字をすべて足すと、ちょうど' + DIGIT_TARGET + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === DIGIT_TARGET },
-    { text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
-    { text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
-    { text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
-    { text: '今の季節の季語を含めてください。', test: s => KIGO[sea].some(w => s.includes(w)) },
-    { text: '漢字をちょうど' + KANJI_TARGET + '文字にしてください。', test: s => kanjiCount(s) === KANJI_TARGET },
-    { text: '郵便番号を「〒123-4567」の形で、半角で含めてください。', test: s => /〒[0-9]{3}-[0-9]{4}/.test(s) },
-    { text: '最後は句点「。」で終わらせてください。', test: s => s.endsWith('。') },
-    { text: '全体を' + MAX_LEN + '文字以内にしてください。', test: s => chars(s).length <= MAX_LEN },
   ];
+}
+
+function patternRules(name, dt) {
+  const { T, K, L } = PARAMS[name];
+  const sea = season(dt);
+  const sum = { text: '数字をすべて足すと、ちょうど' + T + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === T };
+  const kigo = { text: '今の季節の季語を含めてください。', test: s => KIGO[sea].some(w => s.includes(w)) };
+  const kanji = { text: '漢字をちょうど' + K + '文字にしてください。', hint: '「々」も漢字として数えます。', test: s => kanjiCount(s) === K };
+  const maxLen = { text: '全体を' + L + '文字以内にしてください。', test: s => chars(s).length <= L };
+  const maru = { text: '最後は句点「。」で終わらせてください。', test: s => s.endsWith('。') };
+  if (name === 'A') {
+    const dateKanji = kanjiNum(dt.m) + '月' + kanjiNum(dt.d) + '日';
+    return [
+      sum,
+      { text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。同じ文字だけの繰り返しは不可。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
+      { text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
+      { text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
+      kigo, kanji,
+      { text: '郵便番号を「〒123-4567」の形で、半角で含めてください。', test: s => /〒[0-9]{3}-[0-9]{4}/.test(s) },
+      maru, maxLen,
+    ];
+  }
+  if (name === 'B') {
+    const youbi = YOUBI[weekday(dt)] + '曜日';
+    return [
+      sum,
+      { text: '九九の七の段の答えを、数字で含めてください。', hint: '例：7×2の答えなら「14」', test: s => numberRuns(s).some(n => n >= 7 && n <= 63 && n % 7 === 0) },
+      { text: '今日の曜日を漢字で含めてください。', hint: '例：月曜日', test: s => s.includes(youbi) },
+      { text: '「々」を使った言葉を含めてください。', hint: '例：人々', test: s => /\p{Script=Han}々/u.test(s) },
+      kigo, kanji,
+      { text: '携帯電話番号を「090-1234-5678」の形で、半角で含めてください。', hint: '070・080・090のどれかで始めてください。', test: s => /0[789]0-[0-9]{4}-[0-9]{4}/.test(s) },
+      { text: '最後は全角の「！」で終わらせてください。', test: s => s.endsWith('！') },
+      maxLen,
+    ];
+  }
+  const wafu = WAFU[dt.m - 1];
+  return [
+    sum,
+    { text: '5文字以上の回文を含めてください。', hint: '同じ文字だけの繰り返しは不可。例：「たけやぶやけた」', test: s => hasPalindrome(s, 5) },
+    { text: '今月を和風月名で含めてください。', hint: '例：1月なら「睦月」', test: s => s.includes(wafu) },
+    { text: '令和以外の元号を2つ含めてください。', hint: '明治・大正・昭和・平成から', test: s => OLD_ERAS.filter(e => s.includes(e)).length >= 2 },
+    kigo, kanji,
+    { text: '今年の西暦を、半角4桁で含めてください。', test: s => s.includes(String(dt.y)) },
+    maru, maxLen,
+  ];
+}
+
+function makeRules(now) {
+  const dt = jpDate(now);
+  const name = patternFor(dt);
+  const rules = commonRules(dt).concat(patternRules(name, dt));
+  rules.pattern = name;
+  rules.dayKey = dt.y + '-' + dt.m + '-' + dt.d;
+  rules.dateLabel = dt.m + '月' + dt.d + '日';
+  return rules;
 }
 /* ==== RULES:END ==== */
 
@@ -363,7 +420,7 @@ function makeRules(now) {
   function load() {
     try {
       const st = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (st && !st.finished) {
+      if (st && !st.finished && st.dayKey === rules.dayKey) {
         pw.value = st.pw || '';
         revealed = st.revealed || 0;
         startedAt = st.startedAt || null;
@@ -371,7 +428,7 @@ function makeRules(now) {
     } catch (e) {}
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ pw: pw.value, revealed, startedAt, finished })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ pw: pw.value, revealed, startedAt, finished, dayKey: rules.dayKey })); } catch (e) {}
   }
   function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
 
@@ -449,8 +506,8 @@ function makeRules(now) {
         (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '');
     const updateShare = () => {
       let text = success
-        ? '「パスワードを設定してください。」でパスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-        : '「パスワードを設定してください。」で条件' + reached + 'まで粘って、登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
+        ? rules.dateLabel + 'の「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
+        : rules.dateLabel + 'の「パスワードを設定してください。」で、条件' + reached + 'まで粘って登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
       if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
       const url = location.href.split('#')[0];
       $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
@@ -466,11 +523,14 @@ function makeRules(now) {
   $('again').addEventListener('click', () => {
     pw.value = ''; pw2.value = ''; revealed = 0; startedAt = null; finished = false;
     rules = makeRules();
+    showToday();
     $('result').hidden = true; $('play').hidden = false;
     document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i === 0 ? 'done' : (i === 1 ? 'on' : ''); });
     clearSave(); evaluate(); pw.focus();
   });
 
+  function showToday() { $('today').textContent = '※' + rules.dateLabel + 'の条件です。後半の条件は日によって変わります。'; }
+  showToday();
   load();
   evaluate();
 })();

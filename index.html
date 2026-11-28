@@ -3,612 +3,667 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>パスワードを設定してください。</title>
-<meta name="description" content="理不尽なルールが1つずつ増えていく、日本語のパスワード設定ゲーム。">
+<title>そのお金、使い切れ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    color-scheme: light;
-    --navy: #1f3a5f;
-    --navy-2: #2c5282;
-    --bg: #eef1f5;
-    --card: #ffffff;
-    --line: #cfd6df;
-    --ink: #1d2433;
-    --muted: #5b6577;
-    --ok: #2f7d4f;
-    --ok-bg: #eaf6ee;
-    --ng: #c0392b;
-    --ng-bg: #fdecea;
-    --req: #d6332a;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    -webkit-text-size-adjust: 100%;
-  }
-  header.site {
-    background: var(--navy);
-    color: #fff;
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .logo {
-    width: 28px; height: 28px; border-radius: 6px;
-    background: #fff; color: var(--navy);
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 14px;
-  }
-  .site-name { font-weight: 700; letter-spacing: .04em; }
-  .site-sub { font-size: 12px; opacity: .8; margin-left: auto; }
-  main { max-width: 680px; margin: 0 auto; padding: 16px 12px 48px; }
-  .steps {
-    display: flex; gap: 4px; margin: 4px 0 16px; padding: 0; list-style: none;
-    font-size: 12px;
-  }
-  .steps li {
-    flex: 1; text-align: center; padding: 6px 4px;
-    background: #dfe4eb; color: var(--muted);
-    clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 8% 50%);
-  }
-  .steps li:first-child { clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%); }
-  .steps li.on { background: var(--navy-2); color: #fff; font-weight: 700; }
-  .steps li.done { background: #b9c6d8; color: var(--navy); }
-  h1 {
-    font-size: 20px; margin: 0 0 4px; padding-left: 10px;
-    border-left: 5px solid var(--navy-2);
-  }
-  .lead { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
-    padding: 16px;
-  }
-  .field-label { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; }
-  .req {
-    background: var(--req); color: #fff; font-size: 11px; font-weight: 700;
-    padding: 1px 6px; border-radius: 3px;
-  }
-  .sticky {
-    position: sticky; top: 0; z-index: 5;
-    background: var(--card); padding-top: 4px; padding-bottom: 8px;
-  }
-  textarea {
-    width: 100%; min-height: 64px; resize: vertical;
-    font: inherit; font-size: 18px; line-height: 1.5;
-    padding: 10px 12px; border: 1px solid #9aa6b6; border-radius: 4px;
-    background: #fffef5; color: var(--ink);
-    word-break: break-all;
-  }
-  textarea:focus { outline: 3px solid #9cc0ff; border-color: var(--navy-2); }
-  .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
-  .meters { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
-  .meters b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .meters .over b { color: var(--ng); }
-  .rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-  .rule {
-    border: 1px solid var(--line); border-left-width: 5px; border-radius: 4px;
-    padding: 10px 12px; background: #fff;
-  }
-  .rule.new { animation: drop .25s ease-out; }
-  @keyframes drop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .rule.ok { border-color: #b8dcc5; border-left-color: var(--ok); background: var(--ok-bg); }
-  .rule.ng { border-color: #f0c4bf; border-left-color: var(--ng); background: var(--ng-bg); }
-  .rule-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
-  .badge-new { background: #e8a400; color: #fff; font-size: 11px; padding: 0 6px; border-radius: 3px; letter-spacing: .04em; }
-  .rule.ok .rule-head { color: var(--ok); }
-  .rule.ng .rule-head { color: var(--ng); }
-  .rule-text { margin: 2px 0 0; font-size: 15px; }
-  .rule-hint { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-  .confirm { margin-top: 12px; padding: 12px; border: 2px solid var(--navy-2); border-radius: 4px; background: #f4f8ff; }
-  .confirm[hidden] { display: none; }
-  .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-  button {
-    font: inherit; cursor: pointer; border-radius: 4px; padding: 10px 18px;
-    border: 1px solid var(--navy-2);
-  }
-  .btn-primary { background: var(--navy-2); color: #fff; font-weight: 700; min-width: 160px; }
-  .btn-primary:disabled { background: #a9b4c3; border-color: #a9b4c3; cursor: not-allowed; }
-  .btn-link { background: none; border: none; color: var(--navy-2); text-decoration: underline; padding: 6px 0; font-size: 13px; }
-  .done-card { text-align: center; }
-  .done-card h2 { font-size: 20px; margin: 4px 0 8px; }
-  .done-pw {
-    background: #f6f7f9; border: 1px solid var(--line); border-radius: 4px;
-    padding: 10px; margin: 12px 0; word-break: break-all; font-size: 16px; text-align: left;
-  }
-  .stat { font-size: 14px; color: var(--muted); }
-  .stat b { color: var(--ink); font-size: 18px; }
-  .share { display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-    background: #111; color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 700; margin-top: 14px; }
-  .share-img { display: block; width: 100%; height: auto; margin: 14px 0 0; border: 1px solid var(--line); border-radius: 6px; }
-  .share-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  button.share { border: none; cursor: pointer; font: inherit; font-weight: 700; }
-  label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
-  footer { max-width: 680px; margin: 0 auto; padding: 0 16px 32px; font-size: 12px; color: var(--muted); }
-  footer p { margin: 4px 0; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* VOICE occasion: 年末の祝儀袋のような、にぎやかで品のある買い物ゲーム
+   IDEA 紅白の祝儀袋と金の水引。残高は熨斗に書いた大きな墨文字
+   PICTURE 商品の棚そのもの。100円ショップから国家予算まで、自作SVGの絵が並ぶ
+   COLOUR 紅 #c8161d の帯、白い紙、金 #d9a520 の進み具合、夜は深い臙脂
+   TYPE Dela Gothic One（数字・見出し）+ Zen Kaku Gothic New（本文）
+   LAYOUT 紅の帯に題と金額の選択、固定の残高バー、商品の棚、買い物メモ。スマホは1〜2列 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170b0a);--ink:light-dark(#1e1414,#f6ece8);--sub:light-dark(#6b5753,#c4aea8);--card:light-dark(#ffffff,#24130f);--line:light-dark(#ecdcd7,#3d2621);--red:#c8161d;--redd:light-dark(#a50f16,#ef5a5f);--gold:#d9a520;--tint:light-dark(#fbf1ee,#2e1913)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.disp{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;letter-spacing:-.01em}
+header{background:var(--red);color:#fff;padding-top:26px;padding-bottom:16px;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,28vw,330px);gap:8px 28px;align-items:center;position:relative}
+.goose{width:100%;height:auto;display:block;margin-bottom:-6px}
+.goose .spark path{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+.goose .spark path:nth-child(2){animation-delay:.8s}.goose .spark path:nth-child(3){animation-delay:1.6s}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+
+@media(prefers-reduced-motion:reduce){.goose .spark path{animation:none;opacity:.9}}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:0;text-wrap:balance;position:relative}
+header p{margin:8px 0 14px;max-width:44em;position:relative;color:#ffe9e4}
+.presets{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.presrc{margin:8px 0 0!important;font-size:13px;color:#ffd9d2!important;position:relative}
+.presrc a{color:#fff}
+.nw{white-space:nowrap;display:inline-block}
+.pre{min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;text-align:left;line-height:1.25}
+.pre small{display:block;font-size:13px;color:#ffd9d2}
+.pre[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+.pre[aria-pressed=true] small{color:#8e0c12}
+.pre:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding-top:10px;padding-bottom:12px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:end}
+.rem small{display:block;font-size:13px;color:#ffd9d2}
+.rem .num{font-size:clamp(24px,5.4vw,48px);line-height:1.05;overflow-wrap:anywhere}
+.used{text-align:right;font-size:14px;color:#ffe3dd;white-space:nowrap}
+.used b{font-size:18px;color:#fff}
+.meter{grid-column:1/-1;height:10px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--gold);border-radius:5px;transition:width .5s ease}
+.say{grid-column:1/-1;font-size:14px;color:#fff;display:flex;flex-wrap:wrap;gap:2px 16px}
+.say>span:last-child{color:#ffd9d2}
+.say .titlebadge{color:#3a2400}
+
+main{padding-top:28px;padding-bottom:40px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px}
+.item.has{border-color:color-mix(in srgb,var(--gold) 70%,var(--line))}
+.item.big{background:linear-gradient(var(--card),color-mix(in srgb,var(--gold) 9%,var(--card)))}
+.top{display:flex;gap:12px;align-items:center}
+.ico{flex:none;width:64px;height:64px;border-radius:12px;background:var(--tint);display:grid;place-items:center}
+.ico svg{width:52px;height:52px}
+.nm{font-weight:700;line-height:1.35}
+.pr{font-family:"Dela Gothic One",sans-serif;font-size:19px;color:var(--redd);line-height:1.25;overflow-wrap:anywhere}
+.tag{font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;color:var(--sub);margin-right:4px}
+.tag a{color:var(--sub)}
+.own{font-size:13px;color:var(--sub);align-self:end}
+.own b{color:var(--ink)}
+.cap{font-size:13px;color:var(--sub);line-height:1.45;align-self:end}
+.item{display:flex!important;flex-direction:column}
+.item .ctl{margin-top:auto}
+.item .own,.item .cap{align-self:stretch}
+.own:empty{display:none}
+.rules{margin:0 0 14px;font-size:14px;color:#fff;background:rgba(0,0,0,.14);border-radius:10px;padding:8px 12px;max-width:44em;position:relative}
+.titlebadge{display:inline-block;white-space:nowrap;background:var(--gold);color:#3a2400;font-weight:700;border-radius:8px;padding:0 10px;margin-right:8px}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.btn.mx{min-width:0;padding:0 10px;font-size:14px;color:var(--redd)}
+.ctl .btn{min-width:46px;padding:0 10px}
+.ctl input{min-width:64px}
+.ctl input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.btn{height:44px;min-width:56px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.btn.buy{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.08)}
+.btn:focus-visible,.ctl input:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.max{grid-column:1/-1;justify-self:end;font-size:13px}
+.link{background:none;border:0;padding:6px 2px;color:var(--redd);text-decoration:underline;cursor:pointer;min-height:32px}
+.memo{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.memo{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--tint);border-radius:14px;padding:20px 22px;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-position:0 54px}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px}
+.note ul{list-style:none;margin:0;padding:0}
+.mix{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#cbbcb6;margin:0 0 10px}
+.mix i{display:block;height:100%}
+.note .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 14px;font-size:14px}
+.note .legend li{display:flex;align-items:center;gap:6px;line-height:1.5}
+.legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend b{font-variant-numeric:tabular-nums}
+.cat{display:inline-block;font-size:12.5px;line-height:1.5;padding:0 7px;border-radius:6px;margin-right:6px;color:#3a2400;background:#ffd75e;font-weight:700;text-decoration:none}
+.note li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;line-height:32px}
+.note li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note .tot{border-top:2px solid var(--ink);margin-top:6px;font-weight:700}
+.empty{color:var(--sub)}
+.share p{margin:0 0 12px}
+.share .done{font-size:22px;color:var(--redd)}
+.stext{background:var(--tint);border-radius:10px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+footer{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;color:var(--sub);font-size:14px}
+footer p{margin:0 0 8px;max-width:62em}
+footer h3{font-size:15px;color:var(--ink);margin:18px 0 6px}
+footer ol{margin:0;padding-left:1.4em}
+footer li{margin-bottom:4px}
+footer a{color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:calc(100vw - 32px);z-index:20;transition:.3s;pointer-events:none;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--card);border-radius:14px;padding:22px;max-width:380px}
+.dlg .box p{margin:0 0 6px}
+.imgbox{max-width:min(720px,100%)!important}
+.imgbox img{display:block;width:100%;height:auto;border-radius:8px;margin:8px 0}
+.hint{font-size:13px;color:var(--sub)}
+.confetti{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+.fin[hidden]{display:none}
+.finbox{position:relative;text-align:center;color:#fff;max-width:560px}
+.fint{font-size:clamp(56px,14vw,120px);line-height:1;margin:0 0 12px;color:#ffd75e;text-shadow:0 4px 0 #7a0a10}
+.finbox p{font-size:18px}
+.finbox .btn:not(.buy){color:#1e1414;background:#fff}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.meter i,.toast{transition:none}.confetti{display:none}}
+@media(max-width:600px){
+.hero{grid-template-columns:minmax(0,1fr) 88px;gap:4px 10px;align-items:start}
+.goose{width:88px;margin:2px 0 0}
+header{padding-top:16px;padding-bottom:12px}
+h1{font-size:25px;line-height:1.15}
+header p{font-size:14px;line-height:1.55;margin:6px 0 10px}
+.rules{font-size:13px;padding:6px 10px;margin-bottom:10px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pre{padding:5px 10px;font-size:14px;min-height:44px}
+.bar{padding-top:8px;padding-bottom:8px}
+.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'rem rem' 'meter meter' 'say used';gap:4px 10px;align-items:center}
+.rem{grid-area:rem}.meter{grid-area:meter}.say{grid-area:say}.used{grid-area:used}
+.used br{display:none}
+.ulab{display:none}
+.used #pct::before{content:'使った割合 '}
+.rem small{display:none}
+.rem .num{font-size:24px}
+.used{text-align:right;font-size:12.5px;line-height:1.3}
+.used b{font-size:14px}
+.meter{height:6px}
+.say{font-size:13px}
+#scale{display:none}
+main{padding-top:16px}
+.shelf{gap:10px}
+.item{padding:12px;gap:6px}
+.top{gap:10px}
+.ico{width:48px;height:48px;border-radius:10px}
+.ico svg{width:40px;height:40px}
+.nm{font-size:15px}
+.pr{font-size:17px}
+.own,.cap{font-size:13px;line-height:1.4}
+.ctl .btn{padding:0 10px;min-width:48px}
+.memo{margin-top:28px;gap:18px}
+.note{padding:16px}
+h2{font-size:22px}
+}
 </style>
 </head>
 <body>
-<header class="site">
-  <div class="logo" aria-hidden="true">か</div>
-  <div class="site-name">かんたん会員サービス</div>
-  <div class="site-sub">安心・安全・確実</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="coin" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#c9ced6"/><circle cx="24" cy="24" r="13" fill="none" stroke="#e9edf2" stroke-width="2"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#7c8592">1</text></symbol>
+<symbol id="snack" viewBox="0 0 48 48"><g transform="rotate(-30 24 24)"><rect x="6" y="18" width="36" height="12" rx="6" fill="var(--c)"/><path d="M14 18v12M22 18v12M30 18v12" stroke="#fff" stroke-width="2" opacity=".6"/></g></symbol>
+<symbol id="card" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="2" fill="#fff" stroke="#d9c7c2"/><rect x="28" y="10" width="8" height="10" fill="var(--c)"/><path d="M13 26h22M13 32h22M13 38h14" stroke="#d9c7c2" stroke-width="2"/></symbol>
+<symbol id="onigiri" viewBox="0 0 48 48"><path d="M24 7c4 0 18 22 18 28 0 5-6 6-18 6S6 40 6 35C6 29 20 7 24 7z" fill="#fff" stroke="#e5dcd2" stroke-width="1.5"/><rect x="16" y="29" width="16" height="12" fill="#24302a"/></symbol>
+<symbol id="ticket" viewBox="0 0 48 48"><path d="M6 14h36v7a3 3 0 0 0 0 6v7H6v-7a3 3 0 0 0 0-6z" fill="var(--c)"/><path d="M14 18v12" stroke="#fff" stroke-dasharray="2 2"/><path d="M20 21h16M20 27h10" stroke="#fff" stroke-width="2"/></symbol>
+<symbol id="bowl" viewBox="0 0 48 48"><ellipse cx="24" cy="22" rx="16" ry="6" fill="var(--c)"/><path d="M6 24h36c0 10-8 16-18 16S6 34 6 24z" fill="#9b2b1e"/><path d="M6 24h36" stroke="#6e1d14" stroke-width="2"/><path d="M18 42h12" stroke="#6e1d14" stroke-width="3"/></symbol>
+<symbol id="ramen" viewBox="0 0 48 48"><path d="M30 4l-6 18M36 6l-8 16" stroke="#b0805a" stroke-width="2.5" stroke-linecap="round"/><path d="M6 24h36c0 10-8 16-18 16S6 34 6 24z" fill="var(--c)"/><path d="M12 24c3-3 5 3 8 0s5 3 8 0 5 3 8 0" stroke="#f3d48a" stroke-width="2.5" fill="none"/><path d="M18 42h12" stroke="#333" stroke-width="3"/></symbol>
+<symbol id="film" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="3" fill="#2a2a2e"/><rect x="14" y="14" width="20" height="20" fill="var(--c)"/><g fill="#fff"><rect x="9" y="11" width="3" height="3"/><rect x="9" y="19" width="3" height="3"/><rect x="9" y="27" width="3" height="3"/><rect x="9" y="35" width="3" height="3"/><rect x="36" y="11" width="3" height="3"/><rect x="36" y="19" width="3" height="3"/><rect x="36" y="27" width="3" height="3"/><rect x="36" y="35" width="3" height="3"/></g></symbol>
+<symbol id="grill" viewBox="0 0 48 48"><circle cx="24" cy="26" r="16" fill="#3a3a3e"/><path d="M12 20h24M10 26h28M12 32h24" stroke="#777" stroke-width="2"/><rect x="15" y="17" width="10" height="7" rx="2" fill="var(--c)"/><rect x="25" y="27" width="10" height="7" rx="2" fill="var(--c)"/></symbol>
+<symbol id="bag" viewBox="0 0 48 48"><path d="M16 14c-6 6-10 14-10 20 0 6 8 8 18 8s18-2 18-8c0-6-4-14-10-20z" fill="var(--c)"/><path d="M14 12l10 3 10-3-4 5H18z" fill="var(--gold)"/><text x="24" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">福</text></symbol>
+<symbol id="sushi" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="16" ry="7" fill="#fff" stroke="#e5dcd2"/><path d="M8 28c4-8 28-8 32 0-6 4-26 4-32 0z" fill="var(--c)"/><path d="M14 24l4 4M22 22l3 5M30 23l3 4" stroke="#fff" opacity=".6" stroke-width="2"/></symbol>
+<symbol id="jubako" viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="10" rx="2" fill="#1d1d1f"/><rect x="8" y="20" width="32" height="10" fill="var(--c)"/><rect x="8" y="30" width="32" height="10" rx="2" fill="#1d1d1f"/><path d="M8 20h32M8 30h32" stroke="var(--gold)" stroke-width="1.5"/></symbol>
+<symbol id="train" viewBox="0 0 48 48"><path d="M4 34h34c4 0 6-2 6-4 0-4-10-12-22-12H4z" fill="#f4f4f2" stroke="#cfd3d6"/><path d="M4 27h38" stroke="var(--c)" stroke-width="3"/><path d="M26 20c6 0 11 3 13 6H26z" fill="#1d2a3a"/><path d="M2 38h44" stroke="#888" stroke-width="2"/></symbol>
+<symbol id="envelope" viewBox="0 0 48 48"><rect x="12" y="6" width="24" height="36" rx="2" fill="var(--c)"/><path d="M12 14l12 7 12-7" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="24" cy="30" r="5" fill="var(--gold)"/></symbol>
+<symbol id="pad" viewBox="0 0 48 48"><path d="M10 16h28c5 0 8 6 8 14 0 6-4 8-7 5l-5-5H14l-5 5c-3 3-7 1-7-5 0-8 3-14 8-14z" fill="var(--c)"/><path d="M12 24h8M16 20v8" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="22" r="2.2" fill="#fff"/><circle cx="36" cy="26" r="2.2" fill="#fff"/></symbol>
+<symbol id="fire" viewBox="0 0 48 48"><g stroke="var(--c)" stroke-width="2.5" stroke-linecap="round"><path d="M24 4v8M24 36v8M4 24h8M36 24h8M10 10l6 6M32 32l6 6M38 10l-6 6M16 32l-6 6"/></g><circle cx="24" cy="24" r="5" fill="var(--gold)"/></symbol>
+<symbol id="inn" viewBox="0 0 48 48"><path d="M2 22L24 8l22 14z" fill="#3b2a22"/><rect x="8" y="22" width="32" height="18" fill="#f2e6d6"/><rect x="20" y="28" width="8" height="12" fill="var(--c)"/><path d="M10 26h8M30 26h8" stroke="#3b2a22" stroke-width="2"/></symbol>
+<symbol id="bike" viewBox="0 0 48 48"><circle cx="12" cy="32" r="8" fill="none" stroke="#333" stroke-width="2.5"/><circle cx="36" cy="32" r="8" fill="none" stroke="#333" stroke-width="2.5"/><path d="M12 32l8-14h12l4 14M20 18l6 14 6-14" fill="none" stroke="var(--c)" stroke-width="3"/><rect x="20" y="20" width="6" height="8" rx="1" fill="#333"/></symbol>
+<symbol id="laptop" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="20" rx="2" fill="#3a3d44"/><rect x="13" y="13" width="22" height="14" fill="var(--c)"/><path d="M4 34h40l-3 4H7z" fill="#a6abb3"/></symbol>
+<symbol id="phone" viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4" fill="#26282c"/><rect x="16" y="8" width="16" height="30" rx="1" fill="var(--c)"/><circle cx="24" cy="41" r="1.4" fill="#777"/></symbol>
+<symbol id="washer" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="#eef0f2" stroke="#c8cdd2"/><circle cx="24" cy="26" r="10" fill="var(--c)" stroke="#9aa2ab" stroke-width="3"/><circle cx="14" cy="11" r="1.6" fill="#9aa2ab"/></symbol>
+<symbol id="chair" viewBox="0 0 48 48"><path d="M12 8c0-2 2-4 5-4s5 2 5 4v20h12c3 0 4 2 4 4v4H12z" fill="var(--c)"/><rect x="8" y="36" width="34" height="6" rx="2" fill="#333"/></symbol>
+<symbol id="watch" viewBox="0 0 48 48"><rect x="17" y="2" width="14" height="44" rx="4" fill="#5a4636"/><circle cx="24" cy="24" r="12" fill="var(--gold)"/><circle cx="24" cy="24" r="9" fill="#fff"/><path d="M24 24V18M24 24l4 3" stroke="#222" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="car" viewBox="0 0 48 48"><path d="M4 32v-6l6-2 6-8h16l8 8 4 2v6z" fill="var(--c)"/><path d="M18 18h6v6h-10zM27 18h4l6 6H27z" fill="#cfe3f2"/><circle cx="13" cy="33" r="5" fill="#222"/><circle cx="35" cy="33" r="5" fill="#222"/><circle cx="13" cy="33" r="2" fill="#aaa"/><circle cx="35" cy="33" r="2" fill="#aaa"/></symbol>
+<symbol id="piano" viewBox="0 0 48 48"><path d="M6 20h22c4-10 16-10 16 0v6H6z" fill="#18181a"/><rect x="6" y="26" width="38" height="5" fill="#fff" stroke="#18181a"/><path d="M10 26v3M14 26v3M18 26v3M22 26v3M26 26v3M30 26v3M34 26v3M38 26v3" stroke="#18181a"/><path d="M10 31v12M40 31v12" stroke="#18181a" stroke-width="2.5"/></symbol>
+<symbol id="ring" viewBox="0 0 48 48"><circle cx="24" cy="30" r="12" fill="none" stroke="var(--gold)" stroke-width="4"/><path d="M18 14l6-8 6 8-6 6z" fill="#cfefff" stroke="#8fc6e0"/></symbol>
+<symbol id="ship" viewBox="0 0 48 48"><path d="M2 30h44l-6 10H8z" fill="#fff" stroke="#c8cdd2"/><rect x="8" y="22" width="32" height="8" fill="#f4f4f2" stroke="#c8cdd2"/><rect x="14" y="16" width="20" height="6" fill="#f4f4f2" stroke="#c8cdd2"/><rect x="28" y="9" width="5" height="7" fill="var(--c)"/><path d="M2 44c6-3 10 3 16 0s10 3 16 0 8 2 12 0" stroke="#5aa9d6" stroke-width="2" fill="none"/></symbol>
+<symbol id="cap" viewBox="0 0 48 48"><path d="M2 18l22-10 22 10-22 10z" fill="#1d1d1f"/><path d="M12 23v10c0 4 24 4 24 0V23l-12 5z" fill="#33333a"/><path d="M40 20v12" stroke="var(--gold)" stroke-width="2"/><circle cx="40" cy="34" r="2.5" fill="var(--gold)"/></symbol>
+<symbol id="coins" viewBox="0 0 48 48"><g fill="var(--gold)" stroke="#a87a10"><ellipse cx="18" cy="38" rx="12" ry="4"/><ellipse cx="18" cy="33" rx="12" ry="4"/><ellipse cx="18" cy="28" rx="12" ry="4"/><ellipse cx="32" cy="38" rx="12" ry="4"/><ellipse cx="32" cy="33" rx="12" ry="4"/><ellipse cx="32" cy="28" rx="12" ry="4"/><ellipse cx="32" cy="23" rx="12" ry="4"/><ellipse cx="32" cy="18" rx="12" ry="4"/></g></symbol>
+<symbol id="bar" viewBox="0 0 48 48"><path d="M10 34l6-16h16l6 16z" fill="var(--gold)"/><path d="M16 18h16l-3 6H19z" fill="#f7d778"/><path d="M10 34h28" stroke="#a87a10" stroke-width="2"/></symbol>
+<symbol id="shoe" viewBox="0 0 48 48"><path d="M12 8c-6 10-6 24 4 32h4c-8-8-8-20-2-28zM36 8c6 10 6 24-4 32h-4c8-8 8-20 2-28z" fill="#8a8f96"/><path d="M16 40h16" stroke="#8a8f96" stroke-width="4"/><circle cx="14" cy="22" r="1.5" fill="#fff"/><circle cx="34" cy="22" r="1.5" fill="#fff"/></symbol>
+<symbol id="house" viewBox="0 0 48 48"><path d="M4 24L24 8l20 16z" fill="var(--c)"/><rect x="9" y="24" width="30" height="18" fill="#f3ede4"/><rect x="20" y="30" width="8" height="12" fill="#6b4a33"/><rect x="12" y="28" width="6" height="6" fill="#bcd9ec"/><rect x="30" y="28" width="6" height="6" fill="#bcd9ec"/></symbol>
+<symbol id="island" viewBox="0 0 48 48"><path d="M0 40c6-4 12 0 18-2s14 2 30 0v8H0z" fill="#5aa9d6"/><ellipse cx="24" cy="38" rx="18" ry="5" fill="#ecd69a"/><path d="M26 36c0-10-2-16-6-22" stroke="#7a5233" stroke-width="3" fill="none"/><path d="M20 14c-6-4-12-2-14 2 4-2 9-1 14-2zm0 0c2-6 8-8 12-6-4 1-8 3-12 6zm0 0c6-2 12 0 14 4-4-2-9-3-14-4z" fill="var(--c)"/></symbol>
+<symbol id="rocket" viewBox="0 0 48 48"><path d="M24 2c8 6 10 16 8 28H16C14 18 16 8 24 2z" fill="#f4f4f2" stroke="#c8cdd2"/><circle cx="24" cy="16" r="4" fill="#5aa9d6"/><path d="M16 22l-6 10h6zM32 22l6 10h-6z" fill="var(--c)"/><path d="M19 30c0 6 2 10 5 14 3-4 5-8 5-14z" fill="var(--gold)"/></symbol>
+<symbol id="yacht" viewBox="0 0 48 48"><path d="M4 32h40l-8 8H10z" fill="#fff" stroke="#c8cdd2"/><path d="M14 32V20h18l6 12z" fill="#f4f4f2" stroke="#c8cdd2"/><path d="M18 24h4M26 24h4" stroke="#1d2a3a" stroke-width="3"/><path d="M4 32h40" stroke="var(--c)" stroke-width="2"/><path d="M2 44c6-3 10 3 16 0s10 3 16 0 8 2 12 0" stroke="#5aa9d6" stroke-width="2" fill="none"/></symbol>
+<symbol id="mansion" viewBox="0 0 48 48"><rect x="12" y="6" width="24" height="38" fill="var(--c)"/><g fill="#d8ecf8"><rect x="16" y="10" width="5" height="4"/><rect x="27" y="10" width="5" height="4"/><rect x="16" y="18" width="5" height="4"/><rect x="27" y="18" width="5" height="4"/><rect x="16" y="26" width="5" height="4"/><rect x="27" y="26" width="5" height="4"/></g><rect x="21" y="34" width="6" height="10" fill="#333"/></symbol>
+<symbol id="jet" viewBox="0 0 48 48"><path d="M4 26c0-3 4-4 10-4h22c5 0 8 2 8 4s-3 4-8 4H14c-6 0-10-1-10-4z" fill="#f4f4f2" stroke="#c8cdd2"/><path d="M22 22l-6-12h4l10 12zM22 30l-4 8h4l8-8z" fill="var(--c)"/><path d="M6 22l-2-8h4l4 8z" fill="var(--c)"/><circle cx="38" cy="25" r="1.5" fill="#1d2a3a"/><circle cx="33" cy="25" r="1.5" fill="#1d2a3a"/></symbol>
+<symbol id="tower" viewBox="0 0 48 48"><rect x="16" y="6" width="16" height="40" fill="var(--c)"/><path d="M16 6l8-4 8 4z" fill="var(--gold)"/><rect x="18" y="8" width="12" height="4" fill="var(--gold)"/><path d="M18 16h12M18 21h12M18 26h12M18 31h12M18 36h12" stroke="#d8ecf8" stroke-width="2"/><rect x="4" y="30" width="10" height="16" fill="#b7bcc4"/><rect x="34" y="24" width="10" height="22" fill="#b7bcc4"/></symbol>
+<symbol id="dc" viewBox="0 0 48 48"><rect x="4" y="10" width="12" height="32" rx="1.5" fill="#26282c"/><rect x="18" y="10" width="12" height="32" rx="1.5" fill="#26282c"/><rect x="32" y="10" width="12" height="32" rx="1.5" fill="#26282c"/><g fill="var(--c)"><rect x="6" y="14" width="8" height="2"/><rect x="6" y="20" width="8" height="2"/><rect x="6" y="26" width="8" height="2"/><rect x="20" y="14" width="8" height="2"/><rect x="20" y="20" width="8" height="2"/><rect x="20" y="26" width="8" height="2"/><rect x="34" y="14" width="8" height="2"/><rect x="34" y="20" width="8" height="2"/><rect x="34" y="26" width="8" height="2"/></g><path d="M2 6c8-4 14 2 22-1s14-3 22 1" stroke="#9fd0ea" stroke-width="2" fill="none"/></symbol>
+<symbol id="fab" viewBox="0 0 48 48"><path d="M2 42V22l10 6v-6l10 6v-6l10 6V10h8v32z" fill="#dfe3e8" stroke="#9aa2ab"/><rect x="34" y="4" width="4" height="8" fill="#9aa2ab"/><rect x="12" y="32" width="14" height="10" fill="var(--c)"/><path d="M14 35h10M14 38h10M17 32v10M21 32v10" stroke="#fff" stroke-width="1"/></symbol>
+<symbol id="expo" viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="21" ry="10" fill="none" stroke="#a46a3a" stroke-width="5"/><ellipse cx="24" cy="30" rx="21" ry="10" fill="none" stroke="#d9a06a" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="18" cy="26" r="3" fill="var(--c)"/><circle cx="26" cy="24" r="2.4" fill="#1f5fae"/><circle cx="31" cy="28" r="2" fill="var(--c)"/></symbol>
+<symbol id="stadium" viewBox="0 0 48 48"><path d="M4 36c0-12 9-22 20-22s20 10 20 22z" fill="#2c8a5a"/><path d="M24 36l-10-10 10-8 10 8z" fill="#c9a06a"/><path d="M2 38h44" stroke="#555" stroke-width="3"/><path d="M6 18C10 10 17 6 24 6s14 4 18 12" stroke="var(--c)" stroke-width="3" fill="none"/></symbol>
+<symbol id="diet" viewBox="0 0 48 48"><rect x="4" y="28" width="40" height="14" fill="#e9e3d8" stroke="#b5ab9b"/><rect x="18" y="14" width="12" height="14" fill="#e9e3d8" stroke="#b5ab9b"/><path d="M18 14l6-8 6 8z" fill="#b5ab9b"/><g fill="#8f8577"><rect x="8" y="32" width="3" height="7"/><rect x="14" y="32" width="3" height="7"/><rect x="31" y="32" width="3" height="7"/><rect x="37" y="32" width="3" height="7"/><rect x="22" y="18" width="4" height="7"/></g><path d="M2 44h44" stroke="var(--c)" stroke-width="2"/></symbol>
+<symbol id="skytree" viewBox="0 0 48 48"><path d="M24 2l2 10h-4zM21 12h6l3 34H18z" fill="#cfd8e3" stroke="#8fa2b8"/><rect x="19" y="18" width="10" height="3" fill="var(--c)"/><rect x="18" y="28" width="12" height="3" fill="var(--c)"/><path d="M18 46l-8 0M30 46l8 0" stroke="#8fa2b8" stroke-width="2"/></symbol>
+<symbol id="resort" viewBox="0 0 48 48"><rect x="6" y="14" width="14" height="28" fill="var(--c)"/><rect x="28" y="8" width="14" height="34" fill="var(--c)" opacity=".75"/><path d="M20 30h8v12h-8z" fill="#d9a520"/><path d="M0 44c6-3 10 3 16 0s10 3 16 0 10 3 16 0" stroke="#5aa9d6" stroke-width="2" fill="none"/><g fill="#fff" opacity=".7"><rect x="9" y="18" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="9" y="24" width="3" height="3"/><rect x="14" y="24" width="3" height="3"/><rect x="31" y="12" width="3" height="3"/><rect x="36" y="12" width="3" height="3"/><rect x="31" y="18" width="3" height="3"/><rect x="36" y="18" width="3" height="3"/></g></symbol>
+<symbol id="linear" viewBox="0 0 48 48"><path d="M2 32h30c8 0 14-4 14-6s-8-8-20-8H2z" fill="#f4f4f2" stroke="#cfd3d6"/><path d="M2 26h42" stroke="var(--c)" stroke-width="3"/><path d="M28 19c6 0 12 3 14 6H28z" fill="#1d2a3a"/><rect x="2" y="36" width="44" height="4" rx="1" fill="#9aa2ab"/></symbol>
+<symbol id="train2" viewBox="0 0 48 48"><rect x="4" y="12" width="40" height="22" rx="4" fill="#f4f4f2" stroke="#cfd3d6"/><path d="M4 26h40" stroke="var(--c)" stroke-width="3"/><g fill="#1d2a3a"><rect x="8" y="16" width="6" height="6" rx="1"/><rect x="17" y="16" width="6" height="6" rx="1"/><rect x="26" y="16" width="6" height="6" rx="1"/><rect x="35" y="16" width="5" height="6" rx="1"/></g><circle cx="12" cy="37" r="3" fill="#555"/><circle cx="36" cy="37" r="3" fill="#555"/></symbol>
+<symbol id="gift" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="24" rx="2" fill="#f2e6d6" stroke="#c9b79c"/><rect x="4" y="12" width="40" height="8" rx="2" fill="var(--c)"/><path d="M24 12v30" stroke="#d9a520" stroke-width="4"/><path d="M24 12c-4-8-12-6-10-2 1 2 6 2 10 2zm0 0c4-8 12-6 10-2-1 2-6 2-10 2z" fill="#d9a520"/><text x="34" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="var(--c)">産</text></symbol>
+<symbol id="bills" viewBox="0 0 48 48"><g transform="rotate(-8 24 24)"><rect x="4" y="14" width="40" height="22" rx="2" fill="#c9b98a" stroke="#8f7d4d"/><rect x="4" y="18" width="40" height="22" rx="2" fill="#d8caa0" stroke="#8f7d4d"/><rect x="19" y="16" width="10" height="26" fill="#fff" stroke="#c9b79c"/><circle cx="12" cy="29" r="4" fill="none" stroke="#8f7d4d"/><text x="36" y="32" text-anchor="middle" font-size="8" font-weight="700" fill="#6b5a2e">万</text></g></symbol>
+<symbol id="bank" viewBox="0 0 48 48"><path d="M4 16L24 6l20 10z" fill="var(--c)"/><rect x="6" y="16" width="36" height="4" fill="#8f8577"/><g fill="#e9e3d8" stroke="#b5ab9b"><rect x="9" y="20" width="5" height="16"/><rect x="18" y="20" width="5" height="16"/><rect x="27" y="20" width="5" height="16"/><rect x="36" y="20" width="5" height="16"/></g><rect x="4" y="36" width="40" height="6" fill="#8f8577"/></symbol>
+<symbol id="nisa" viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" rx="3" fill="#fff" stroke="#c8cdd2"/><path d="M8 34l9-8 7 5 9-12 7-5" stroke="var(--c)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 14h6v6" stroke="var(--c)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 38h32" stroke="#c8cdd2"/></symbol>
+<symbol id="charm" viewBox="0 0 48 48"><circle cx="24" cy="10" r="5" fill="none" stroke="#9aa2ab" stroke-width="3"/><path d="M24 15v5" stroke="#9aa2ab" stroke-width="3"/><path d="M24 22c6-8 18-4 14 6-2 6-14 14-14 14S12 34 10 28c-4-10 8-14 14-6z" fill="var(--c)"/><circle cx="18" cy="27" r="3" fill="#fff" opacity=".7"/></symbol>
+<symbol id="sticker" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="6" fill="#fff" stroke="#e5dcd2"/><circle cx="17" cy="18" r="7" fill="var(--c)"/><circle cx="31" cy="20" r="6" fill="#7dc4e8"/><circle cx="24" cy="32" r="7" fill="#f6c832"/><g fill="#fff" opacity=".8"><circle cx="15" cy="16" r="2"/><circle cx="29" cy="18" r="1.8"/><circle cx="22" cy="30" r="2"/></g></symbol>
+<symbol id="paddle" viewBox="0 0 48 48"><g transform="rotate(-35 24 24)"><rect x="13" y="4" width="22" height="28" rx="10" fill="var(--c)"/><rect x="21" y="30" width="6" height="14" rx="2" fill="#3a3d44"/></g><circle cx="38" cy="36" r="6" fill="#f6e24a"/><g fill="#c9b020"><circle cx="36" cy="34" r="1"/><circle cx="40" cy="36" r="1"/><circle cx="37" cy="39" r="1"/></g></symbol>
+<symbol id="camera" viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="24" rx="5" fill="var(--c)"/><rect x="14" y="10" width="10" height="6" rx="2" fill="var(--c)"/><circle cx="24" cy="26" r="8" fill="#26282c"/><circle cx="24" cy="26" r="4" fill="#5aa9d6"/><circle cx="34" cy="19" r="2" fill="#fff"/></symbol>
+<symbol id="glasses" viewBox="0 0 48 48"><path d="M4 22h40" stroke="#26282c" stroke-width="3"/><rect x="6" y="18" width="15" height="12" rx="5" fill="#bfe3ee" stroke="#26282c" stroke-width="3"/><rect x="27" y="18" width="15" height="12" rx="5" fill="#bfe3ee" stroke="#26282c" stroke-width="3"/><path d="M21 22h6" stroke="#26282c" stroke-width="3"/><path d="M10 22l6 4" stroke="var(--c)" stroke-width="2"/></symbol>
+<symbol id="fold" viewBox="0 0 48 48"><rect x="6" y="8" width="18" height="32" rx="3" fill="#26282c"/><rect x="24" y="8" width="18" height="32" rx="3" fill="#33363c"/><rect x="8" y="11" width="15" height="26" fill="var(--c)"/><rect x="25" y="11" width="15" height="26" fill="var(--c)" opacity=".8"/><path d="M24 8v32" stroke="#888" stroke-width="1.5"/></symbol>
+<symbol id="patch" viewBox="0 0 48 48"><g transform="rotate(-35 24 24)"><rect x="4" y="16" width="40" height="16" rx="8" fill="#f2d3b3" stroke="#d9a878"/><rect x="16" y="16" width="16" height="16" fill="var(--c)"/><g fill="#fff" opacity=".8"><circle cx="20" cy="21" r="1.2"/><circle cx="28" cy="21" r="1.2"/><circle cx="20" cy="27" r="1.2"/><circle cx="28" cy="27" r="1.2"/></g></g></symbol>
+</defs>
+</svg>
+
+<header class="band">
+
+<div class="wrap">
+<div class="hero"><div class="htext">
+<h1 class="disp" id="title"><span class="nw">12兆7,000億円、</span><span class="nw">使い切れ</span></h1>
+<p id="lead">日本一のお金持ちの資産を、まるごともらった。100円ショップからリニア中央新幹線まで、何を買ってもいい。1円残らず使い切れ。</p>
+</div>
+<svg class="goose" id="goose" viewBox="0 0 320 280" role="img" aria-label="金の卵を抱えたガチョウ">
+<defs>
+<radialGradient id="gEgg" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff7c9"/><stop offset=".45" stop-color="#f6c832"/><stop offset="1" stop-color="#b07a0c"/></radialGradient>
+<radialGradient id="gBody" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#faf6f0"/><stop offset="1" stop-color="#e6dccd"/></radialGradient>
+</defs>
+<ellipse cx="160" cy="264" rx="118" ry="11" fill="#5a0a0e" opacity=".3"/>
+<g fill="#f7a03a"><path d="M118 246 l-16 14 h14 l6 -6 6 6 h14 l-14 -14 z"/><path d="M190 246 l-16 14 h14 l6 -6 6 6 h14 l-14 -14 z"/></g>
+<path d="M238 176 Q276 160 280 132 Q296 160 270 196 Z" fill="#ede4d7"/>
+<path d="M134 170 Q128 126 136 96 L184 96 Q192 126 186 170 Z" fill="#f6f1ea"/>
+<ellipse cx="160" cy="196" rx="92" ry="62" fill="url(#gBody)"/>
+<circle cx="160" cy="84" r="46" fill="url(#gBody)"/>
+<path d="M156 40 Q160 28 172 30 Q164 34 166 42" stroke="#e6dccd" stroke-width="4" fill="none" stroke-linecap="round"/>
+<ellipse cx="141" cy="80" rx="8" ry="10" fill="#2a1a1a"/><ellipse cx="179" cy="80" rx="8" ry="10" fill="#2a1a1a"/>
+<circle cx="144" cy="76" r="3.4" fill="#fff"/><circle cx="182" cy="76" r="3.4" fill="#fff"/>
+<ellipse cx="126" cy="100" rx="10" ry="6" fill="#ff9aa6" opacity=".65"/><ellipse cx="194" cy="100" rx="10" ry="6" fill="#ff9aa6" opacity=".65"/>
+<path d="M138 96 Q160 86 182 96 Q182 110 160 112 Q138 110 138 96 Z" fill="#f7a03a"/>
+<path d="M142 102 Q160 108 178 102" stroke="#d27716" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<g stroke="#b07a0c" stroke-width="1.5"><ellipse cx="78" cy="238" rx="17" ry="21" fill="url(#gEgg)"/><ellipse cx="248" cy="240" rx="16" ry="20" fill="url(#gEgg)"/><ellipse cx="268" cy="250" rx="11" ry="14" fill="url(#gEgg)"/></g>
+<ellipse cx="160" cy="206" rx="32" ry="40" fill="url(#gEgg)" stroke="#b07a0c" stroke-width="1.5"/>
+<ellipse cx="149" cy="190" rx="8" ry="13" fill="#fff" opacity=".55"/>
+<path d="M88 196 Q90 166 120 162 Q140 172 138 210 Q120 218 102 214 Z" fill="#f3ece2" stroke="#e2d6c6" stroke-width="2"/>
+<path d="M232 196 Q230 166 200 162 Q180 172 182 210 Q200 218 218 214 Z" fill="#f3ece2" stroke="#e2d6c6" stroke-width="2"/>
+<g fill="#fff6c2" class="spark"><path d="M50 118 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/><path d="M280 84 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M226 140 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>
+</svg>
+</div>
+<p class="rules"><b>ルール</b>　何をいくつ買ってもいい（商品ごとに上限はある）。売れば全額戻るので、何度でも考え直せる。使い残しも、あなたの使い方のうち。</p>
+<div class="presets" id="presets" role="group" aria-label="遊ぶ金額"></div>
+<p class="presrc">金額の出典：<a href="#src-forbesjp">日本の長者番付</a>・<a href="#src-forbesworld">世界の長者番付</a>（Forbes JAPAN、2026年）</p>
+</div>
 </header>
 
-<main>
-  <ol class="steps" id="steps">
-    <li class="done">1. お客様情報</li>
-    <li class="on">2. パスワード設定</li>
-    <li>3. 登録完了</li>
-  </ol>
+<div class="bar band">
+<div class="wrap">
+<div class="rem"><small>残り</small><div class="num disp" id="rem" aria-live="polite"></div></div>
+<div class="used"><span class="ulab">使った額 <b id="used">0円</b></span><br><span id="pct">0%</span></div>
+<div class="meter" aria-hidden="true"><i id="meter"></i></div>
+<div class="say"><span id="say"></span><span id="scale"></span></div>
+</div>
+</div>
 
-  <section id="play">
-    <h1>パスワードを設定してください。</h1>
-    <p class="lead">セキュリティ向上のため、パスワードには以下の条件があります。条件は順次追加されます。</p>
+<main class="band">
+<div class="wrap">
+<div class="shelf" id="shelf"></div>
 
-    <div class="card">
-      <div class="sticky">
-        <label class="field-label" for="pw"><span class="req">必須</span>パスワード</label>
-        <textarea id="pw" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="パスワードを入力"></textarea>
-        <div class="meters" id="meters"></div>
-      </div>
-      <p class="note">※ご本人確認のため、パスワードは表示されたままになります。</p>
-
-      <div class="confirm" id="confirmBox" hidden>
-        <label class="field-label" for="pw2"><span class="req">必須</span>パスワード（確認用）</label>
-        <textarea id="pw2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="確認のため、もう一度入力してください"></textarea>
-        <p class="note" id="confirmNote">※確認用パスワードは貼り付けできません。</p>
-      </div>
-
-      <div class="actions">
-        <button class="btn-link" id="giveup" type="button">登録をやめる</button>
-        <button class="btn-primary" id="submit" type="button" disabled>登録する</button>
-      </div>
-      <ul class="rules" id="rules" aria-live="polite"></ul>
-
-
-    </div>
-  </section>
-
-  <section id="result" hidden>
-    <div class="card done-card">
-      <h2 id="resultTitle">登録が完了しました</h2>
-      <p id="resultLead" class="stat"></p>
-      <div class="done-pw" id="resultPw"></div>
-      <p class="stat" id="resultStat"></p>
-      <label class="chk"><input type="checkbox" id="includePw"> シェアにパスワードを含める</label>
-      <p class="note" style="margin-top:2px">※ゲーム内で作ったパスワードです。実際に使っているパスワードは共有しないでください。</p>
-      <img id="shareImg" class="share-img" alt="結果画像">
-      <div class="share-row">
-        <button class="share" id="imgShareBtn" type="button" hidden>画像付きでシェア</button>
-        <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェアする</a>
-      </div>
-      <p><a class="btn-link" id="imgSave" href="#" download="password-game-result.png">結果画像を保存する</a></p>
-      <p><button class="btn-link" id="again" type="button">最初からやり直す</button></p>
-    </div>
-  </section>
+<section class="memo">
+<div class="note">
+<h2 class="disp">私ならこう使う</h2>
+<div class="mix" id="mix"></div>
+<ul class="legend" id="legend"></ul>
+<ul id="memo"></ul>
+</div>
+<div class="share">
+<h2 class="disp">結果をシェア</h2>
+<p class="done" id="done" hidden>完全に使い切りました</p>
+<div class="stext" id="stext"></div>
+<div class="row">
+<a class="btn buy" id="xlink" href="https://x.com/intent/post" target="_blank" rel="noopener">Xに投稿する</a>
+<button class="btn buy" id="mkimg" type="button">結果を画像にする</button>
+<button class="btn" id="copy" type="button">文章をコピー</button>
+<button class="btn" id="reset" type="button">この金額を最初から</button>
+</div>
+</div>
+</section>
+</div>
 </main>
 
-<footer>
-  <p>これはゲームです。実在のサービスではなく、入力した内容はどこにも送信されません（進み具合はこの端末にだけ保存されます）。</p>
-  <p>neal.fun の「The Password Game」に影響を受けて作りました。</p>
+<footer class="band">
+<div class="wrap">
+<p>金額の出典：日本の長者番付1位は、フォーブス「日本長者番付2026」（2026年6月発表）首位の孫正義氏の資産額。世界の長者番付1位は、フォーブス「世界長者番付2026」（2026年3月1日時点）首位のイーロン・マスク氏の資産額。資産額は株価で毎日変わります。</p>
+<p>「出典」と付いた商品は、報道や公的資料にある事業費・建設費です。それ以外の価格は制作者の見積もりです。商品名は種類の名前で、特定の会社の商品ではありません。</p>
+<p>このゲームは、名前の出てくる人物・企業・宝くじの発売元とは関係ありません。</p>
+<h3>出典</h3>
+<ol id="srcs"></ol>
+</div>
 </footer>
 
+<div class="dlg" id="dlg" hidden>
+<div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+<p id="dlgT"><b>この金額を最初からやり直す？</b></p>
+<p>この金額で買ったものはすべて消えます。ほかの金額の進み具合は残ります。</p>
+<div class="row"><button class="btn buy" id="dlgYes" type="button">やり直す</button><button class="btn" id="dlgNo" type="button">やめる</button></div>
+</div>
+</div>
+
+<div class="dlg" id="imgdlg" hidden>
+<div class="box imgbox" role="dialog" aria-modal="true" aria-labelledby="imgT">
+<p id="imgT"><b>結果の画像</b></p>
+<img id="imgout" alt="買い物結果の画像">
+<p class="hint">スマホは画像を長押しで保存できます。保存した画像を、Xの投稿に添えてください。</p>
+<div class="row"><button class="btn buy" id="imgShare" type="button" hidden>画像を共有</button><a class="btn" id="imgSave" download="tsukaikire.png">画像を保存</a><button class="btn" id="imgClose" type="button">閉じる</button></div>
+</div>
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-/* ==== RULES:BEGIN ==== */
-const ETO = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
-const KANSUJI = ['〇','一','二','三','四','五','六','七','八','九','十'];
-
-const PREFS = [
-  ['北海道',['札幌']],['青森県',['青森']],['岩手県',['盛岡']],['宮城県',['仙台']],['秋田県',['秋田']],
-  ['山形県',['山形']],['福島県',['福島']],['茨城県',['水戸']],['栃木県',['宇都宮']],['群馬県',['前橋']],
-  ['埼玉県',['さいたま']],['千葉県',['千葉']],['東京都',['東京','新宿']],['神奈川県',['横浜']],['新潟県',['新潟']],
-  ['富山県',['富山']],['石川県',['金沢']],['福井県',['福井']],['山梨県',['甲府']],['長野県',['長野']],
-  ['岐阜県',['岐阜']],['静岡県',['静岡']],['愛知県',['名古屋']],['三重県',['津']],['滋賀県',['大津']],
-  ['京都府',['京都']],['大阪府',['大阪']],['兵庫県',['神戸']],['奈良県',['奈良']],['和歌山県',['和歌山']],
-  ['鳥取県',['鳥取']],['島根県',['松江']],['岡山県',['岡山']],['広島県',['広島']],['山口県',['山口']],
-  ['徳島県',['徳島']],['香川県',['高松']],['愛媛県',['松山']],['高知県',['高知']],['福岡県',['福岡']],
-  ['佐賀県',['佐賀']],['長崎県',['長崎']],['熊本県',['熊本']],['大分県',['大分']],['宮崎県',['宮崎']],
-  ['鹿児島県',['鹿児島']],['沖縄県',['那覇']]
+{
+const PRESETS = [
+  {id:'jp', label:'日本の長者番付1位', total:12700000000000, lead:'日本一のお金持ちの資産を、まるごともらった。100円ショップからリニア中央新幹線まで、何を買ってもいい。1円残らず使い切れ。', share:'日本一のお金持ちの資産'},
+  {id:'world', label:'世界の長者番付1位', total:132600000000000, lead:'世界一のお金持ちの資産を、まるごともらった。日本の国家予算1年分さえ丸ごと買える。1円残らず使い切れ。', share:'世界一のお金持ちの資産'}
 ];
-
-const YOJI = ('一期一会 一石二鳥 十人十色 七転八起 七転八倒 起承転結 試行錯誤 自業自得 温故知新 以心伝心 臨機応変 弱肉強食 ' +
-  '前代未聞 自画自賛 半信半疑 一生懸命 一所懸命 大器晩成 単刀直入 天真爛漫 有言実行 不言実行 心機一転 異口同音 ' +
-  '因果応報 花鳥風月 喜怒哀楽 起死回生 危機一髪 空前絶後 公明正大 言語道断 五里霧中 再三再四 三寒四温 四苦八苦 ' +
-  '自給自足 四面楚歌 取捨選択 首尾一貫 千差万別 先手必勝 創意工夫 大同小異 適材適所 電光石火 東奔西走 独立独歩 ' +
-  '二束三文 日進月歩 馬耳東風 八方美人 百発百中 不老不死 付和雷同 粉骨砕身 本末転倒 無我夢中 明鏡止水 優柔不断 ' +
-  '油断大敵 用意周到 理路整然 老若男女 和洋折衷 一網打尽 一騎当千 一長一短 一刀両断 一朝一夕 一進一退 意気投合 ' +
-  '意味深長 右往左往 海千山千 我田引水 完全無欠 奇想天外 急転直下 群雄割拠 才色兼備 春夏秋冬 東西南北 森羅万象 ' +
-  '正真正銘 絶体絶命 千載一遇 大胆不敵 朝令暮改 猪突猛進 天下無双 抱腹絶倒 満場一致 竜頭蛇尾 臥薪嘗胆 一心同体 ' +
-  '一喜一憂 一挙両得 三日坊主 十中八九 八方塞 開口一番 公私混同 晴耕雨読 切磋琢磨 美辞麗句 無病息災 家内安全 商売繁盛').split(' ');
-
-const KIGO = {
-  '春': '桜 花見 春風 菜の花 梅 蛙 鶯 うぐいす 雛祭 ひな祭り 卒業 入学 蒲公英 たんぽぽ 春雨 霞 朧月 蝶 燕 土筆 つくし 椿 雪解 残雪 春一番 遠足 風船 蜆 チューリップ 春眠',
-  '夏': '花火 風鈴 蝉 せみ 向日葵 ひまわり 蛍 夕立 入道雲 紫陽花 あじさい 梅雨 金魚 浴衣 冷奴 扇風機 麦茶 祭 夏休み 海水浴 かき氷 蚊 団扇 うちわ 打水 青葉 若葉 新緑 鰻 日焼 虹 雷 ビール プール',
-  '秋': '紅葉 もみじ 月見 名月 秋刀魚 さんま 栗 柿 稲刈 案山子 かかし 赤とんぼ 蜻蛉 とんぼ 鈴虫 朝顔 西瓜 すいか 台風 野分 菊 銀杏 新米 松茸 秋風 夜長 運動会 芒 すすき 萩 天高し 七夕 コスモス',
-  '冬': '雪 霜 木枯 炬燵 こたつ 鍋 大根 蜜柑 みかん 年越 大晦日 除夜の鐘 正月 初日の出 餅 雑煮 年賀状 手袋 襟巻 マフラー 焚火 冬至 柚子湯 水仙 寒椿 氷 吹雪 霰 雪合戦 落葉 枯葉 時雨 毛布 スキー 白鳥 鰤 河豚 牡蠣 クリスマス 師走 おでん 鯛焼'
+const S = (t,u) => ({t,u});
+const SRC = {
+  tomakomai: S('北海道新聞「苫小牧・苫東に大規模AI拠点が今春開業 総事業費は3500億円」','https://www.hokkaido-np.co.jp/article/1269144/'),
+  jasm: S('EE Times Japan「TSMC熊本工場で開所式 投資総額は86億米ドル」(2024年2月)','https://eetimes.itmedia.co.jp/ee/articles/2402/24/news082.html'),
+  rapidus: S('北海道新聞 ラピダス特集（10年間で5兆円の投資を見込む）。その10分の1','https://www.hokkaido-np.co.jp/tags/hokkaido_company/rapidus/19/'),
+  linear: S('Impress Watch「リニア中央新幹線、総工事費11兆円に」(2025年10月)','https://www.watch.impress.co.jp/docs/news/2059168.html'),
+  expo: S('大阪府「博覧会協会における会場建設費の精査結果について」','https://www.pref.osaka.lg.jp/documents/34238/shiryou_expo2025_1027cleaned.pdf'),
+  azabu: S('テレ東プラス「麻布台ヒルズの全貌 総事業費6400億円」(2023年11月)','https://www.tv-tokyo.co.jp/plus/business/entry/202311/14297.html'),
+  ir: S('大阪府「大阪IRの事業計画」','https://www.pref.osaka.lg.jp/documents/14690/osakair3.pdf'),
+  escon: S('スポーツ庁 事例資料（エスコンフィールドHOKKAIDO 整備費約600億円）','https://www.mext.go.jp/sports/content/20210916-spt_sposeisy-000014230_1.pdf'),
+  h3: S('内閣府 宇宙政策委員会資料（H3ロケット 約50億円を目指す）','https://www8.cao.go.jp/space/comittee/dai96/siryou2_1_2.pdf'),
+  forbesjp: S('Forbes JAPAN「日本長者番付2026」（2026年6月発表。首位 孫正義氏 12兆7,000億円）','https://forbesjapan.com/feat/japanrich/'),
+  forbesworld: S('Forbes JAPAN「フォーブス世界長者番付トップ200、2026年版」（2026年3月1日時点。首位 イーロン・マスク氏 8,390億ドル＝約132兆6,000億円）','https://forbesjapan.com/articles/detail/93525'),
+  trend: S('日経トレンディ「2026年ヒット商品ベスト30」（2026年11月発表。1位 目印チャーム、3位 ボンボンドロップシール、6位 ピックルボール、9位 トイデジ）','https://xtrend.nikkei.com/feature/hitDB/'),
+  kokuritsu: S('日刊ゲンダイ「新国立競技場お披露目も…」（整備費に約1569億円）','https://www.nikkan-gendai.com/articles/view/sports/266335'),
+  htb: S('トラベルボイス「HIS、ハウステンボス売却を正式発表、香港の投資会社に666億円で」(2022年8月)','https://www.travelvoice.jp/20220830-151927'),
+  hisamitsu: S('共同通信「久光製薬のMBO成立」(2026年2月。総額約3,900億円)','https://www.oanda.jp/lab-education/market_news/kn_2026022001001503/'),
+  tripointe: S('日本M&Aセンター「住友林業、米の戸建住宅大手Tri Pointe Homesを約6,500億円で買収へ」(2026年2月)','https://www.nihon-ma.co.jp/news/20260213_1911-50/'),
+  jsr: S('共同通信「三井化学、1兆8400億円でJSR買収」(2026年11月)','https://kumanichi.com/articles/2055683'),
+  furusato: S('共同通信「ふるさと納税、総額1兆3千億円 25年度、6年連続過去最高」(2026年7月)','https://kumanichi.com/articles/2020366'),
+  nisa: S('金融庁「NISAの抜本的拡充・恒久化のイメージ」（非課税保有限度額1,800万円）','https://www.fsa.go.jp/policy/nisa2/about/nisa2024/summary.pdf'),
+  payoff: S('金融庁「預金保険制度」（1金融機関ごとに預金者1人当たり元本1,000万円まで保護）','https://www.fsa.go.jp/policy/payoff/03.pdf'),
+  jinko: S('総務省統計局「人口推計」2026年10月1日現在（概算値）1億2,269万人','https://www.stat.go.jp/info/mail/pdf/20261020_no1909.pdf'),
+  n700s: S('ニュースイッチ「新型新幹線N700S、営業開始へ投じる2400億円の中身」（40編成で約2,400億円）','https://newswitch.jp/p/16263'),
+  baystars: S('GameBusiness.jp「横浜DeNAベイスターズ誕生へ」(2011年。買収65億円と保証金等30億円で計95億円)','https://www.gamebusiness.jp/article/2011/11/04/4675.html'),
+  dome: S('ロイター「三井不動産が1200億円で東京ドーム買収」(2020年11月。1,205億円)','https://www.sbbit.jp/article/refers/48043'),
+  spacejet: S('J-CASTニュース「三菱重工、国産ジェット旅客機開発が頓挫」(開発に累計1兆円)','https://www.j-cast.com/kaisha/2023/03/05456677.html?p=all'),
+  kyushoku: S('時事通信「自治体の4割が給食無償化」(文科省試算 全体で年間約5,100億円)','https://sp.m.jiji.com/english/show/33553'),
+  budget: S('秋田魁新報「過去最大122兆円予算成立」(2026年4月)','https://www.sakigake.jp/news/article/20260407CO0102/')
 };
-for (const k in KIGO) KIGO[k] = KIGO[k].split(' ');
+// [id, 名前, 価格, 単位, 絵, 色, 出典キー]
+// [id, 名前, 価格, 単位, 絵, 色, 出典キー, 上限（買った数の合計）, 上限の理由, 種類]  種類: eat=使ったら戻らない / thing=売ると8割
+// [id, 名前, 価格, 単位, 絵, 色, 出典キー, 上限, 上限の理由, 売り方, 今年の流行]
+// 出典キー: '' = 目安、'-' = 金額が決まっているので表示なし
+const ITEMS = [
+ ['snack','駄菓子屋のコーンスナック',15,'本','snack','#e8a21c','',1000,'','eat',0],
+ ['nenga','年賀はがき',85,'枚','card','#c8161d','',1000,'','eat',0],
+ ['hyakkin','100円ショップの小物',100,'個','gift','#2c8a5a','',100,'','thing',0],
+ ['movie','映画館のチケット',2000,'枚','film','#e0373d','',100,'','eat',0],
+ ['green','東京から博多まで新幹線のグリーン車',32000,'回','train','#1f5fae','',100,'','eat',0],
+ ['ring','スマートリング',60000,'個','ring','#d9a520','',10,'','thing',0],
+ ['hakone','箱根の老舗旅館に2人で1泊',150000,'泊','inn','#7a3b2e','',100,'','eat',0],
+ ['kei','軽自動車',1800000,'台','car','#f2c94c','',10,'','thing',0],
+ ['watch','スイス製の高級腕時計',3000000,'本','watch','#d9a520','',10,'','thing',0],
+ ['cruise','世界一周クルーズのスイート（2人）',10000000,'回','ship','#c8161d','',10,'','eat',0],
+ ['ika','私立大学医学部の学費（6年分）',25000000,'人分','cap','#1d1d1f','',10,'','eat',0],
+ ['cruiser','外洋クルーザー',300000000,'隻','yacht','#1f5fae','',10,'','thing',0],
+ ['bizjet','長距離ビジネスジェット',10000000000,'機','jet','#c8161d','',10,'','thing',0],
+ ['penthouse','都心の超高層タワー最上階の住戸（推定）',20000000000,'戸','tower','#3a4a5e','azabu',1,'最上階は1つだけ','thing',0],
+ ['escon','北海道の開閉式屋根のボールパーク',60000000000,'球場','stadium','#d9a520','escon',1,'1つしかない','thing',0],
+ ['kokuritsu','国立競技場',156900000000,'個','stadium','#2c8a5a','kokuritsu',1,'1つしかない','thing',0],
+ ['rapidus','千歳の次世代半導体工場（1年分の投資）',500000000000,'年分','fab','#c8161d','rapidus',1,'','eat',0],
+ ['furusatoall','日本中のふるさと納税（2025年度の1年分）',1331430000000,'年分','gift','#c8161d','furusato',1,'','eat',0],
+ ['kuji1','年末ジャンボ宝くじ',300,'枚','ticket','#c8161d','-',100,'','eat',0],
+ ['charm','目印チャーム（カプセルトイ1回）',300,'個','charm','#e05a8a','',100,'','thing',1],
+ ['sticker','ぷっくり立体シール',440,'シート','sticker','#e05a8a','',100,'','thing',1],
+ ['gyudon','牛丼の並盛',500,'杯','bowl','#f5f0e6','',100,'','eat',0],
+ ['otoshidama','親戚の子どもへのお年玉',5000,'人分','envelope','#e05a8a','',30,'親戚の子どもは30人まで','eat',0],
+ ['pickle','ピックルボールの入門セット',10000,'セット','paddle','#2c8a5a','',100,'','thing',1],
+ ['toydigi','トイデジ（小型デジカメ）',10000,'台','camera','#7d6bd6','',100,'','thing',1],
+ ['furusato1','ふるさと納税（1万円の寄付）',10000,'口','gift','#c8161d','',1000,'','eat',0],
+ ['shugi','結婚式のご祝儀',30000,'回','envelope','#c8161d','',30,'呼ばれる結婚式は30回まで','eat',0],
+ ['sushi','銀座の回らない寿司のおまかせ',40000,'人前','sushi','#e0574d','',100,'','eat',0],
+ ['aiglass','AIスマートグラス',100000,'台','glasses','#1f5fae','',10,'','thing',0],
+ ['fold','折りたたみスマホの最上位モデル',300000,'台','fold','#7d6bd6','',10,'','thing',0],
+ ['rougo','老後の生活費（足りないと言われた2,000万円）',20000000,'人分','coins','#d9a520','',1,'あなたの老後は1回','eat',0],
+ ['space','宇宙旅行（数分間の無重力）',90000000,'回','rocket','#c8161d','',10,'','eat',0],
+ ['tokyo','東京23区の新築マンション',133000000,'戸','mansion','#8a9bb0','',100,'','thing',0],
+ ['h3','H3ロケットの打ち上げ',5000000000,'回','rocket','#1f5fae','h3',6,'打ち上げは年6機程度','eat',0],
+ ['n700s','最新型の新幹線（16両編成）',6000000000,'編成','train2','#1f5fae','n700s',40,'導入計画は40編成','thing',0],
+ ['baystars','プロ野球の球団',9500000000,'球団','stadium','#1f5fae','baystars',12,'プロ野球は12球団','thing',0],
+ ['dome','東京のドーム球場',120500000000,'個','stadium','#c8161d','dome',1,'1つしかない','thing',0],
+ ['expo','大阪・関西万博の会場まるごと',235000000000,'回','expo','#e0373d','expo',1,'1回きり','eat',0],
+ ['dc','苫小牧のAIデータセンター',350000000000,'棟','dc','#3fd0a0','tomakomai',1,'1つしかない','thing',0],
+ ['kyushoku','全国の小中学生の給食（1年分）',510000000000,'年分','bowl','#f5f0e6','kyushoku',1,'','eat',0],
+ ['azabudai','都心の超高層複合ビル街まるごと',640000000000,'街','tower','#5a6a7e','azabu',1,'1つしかない','thing',0],
+ ['allotoshi','全国民に1万円ずつお年玉（1回で1億2,269万人分）',10000*122690000,'回','envelope','#e05a8a','jinko',1,'','eat',0],
+ ['jasm','熊本の半導体工場（第1工場）',1290000000000,'棟','fab','#1f5fae','jasm',1,'1つしかない','thing',0],
+ ['linear','リニア中央新幹線（品川〜名古屋）',11000000000000,'本','linear','#1f5fae','linear',1,'1本しかない','thing',0],
+ ['htb','長崎のオランダ風テーマパーク',66600000000,'個','resort','#c8161d','htb',1,'1つしかない','thing',0],
+ ['hisamitsu','湿布で有名な老舗製薬会社',390000000000,'社','patch','#c8161d','hisamitsu',1,'1社しかない','thing',0],
+ ['tripointe','アメリカの住宅メーカー大手',650000000000,'社','house','#1f5fae','tripointe',1,'1社しかない','thing',0],
+ ['jsr','半導体材料の大手メーカー',1840000000000,'社','fab','#2c8a5a','jsr',1,'1社しかない','thing',0],
+ ['budget','日本の国家予算（2026年度の一般会計1年分）',122309200000000,'年分','diet','#c8161d','budget',1,'','eat',0]
+].map(([id,name,price,unit,icon,c,src,cap,capNote,kind,trend])=>({id,name,price,unit,icon,c,src,cap,capNote,kind,trend})).sort((a,b)=>a.price-b.price);
+const pctOf = (x, T) => { const p = x / T * 100; return x === 0 ? '0%' : p >= 99.95 && x < T ? '99.9%' : p < 0.1 ? '0.1%未満' : (Math.round(p*10)/10) + '%'; };
 
-// Japan-time date parts. `now` can be injected for testing.
-function jpDate(now) {
-  const d = now || new Date();
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
-  const p = {};
-  for (const x of f.formatToParts(d)) if (x.type !== 'literal') p[x.type] = Number(x.value);
-  return { y: p.year, m: p.month, d: p.day };
-}
-function kanjiNum(n) { // 1..31
-  if (n <= 10) return KANSUJI[n];
-  const t = Math.floor(n / 10), o = n % 10;
-  return (t === 1 ? '' : KANSUJI[t]) + '十' + (o ? KANSUJI[o] : '');
-}
-// 二十四節気 (approximate fixed dates): 立春2/4 立夏5/5 立秋8/7 立冬11/7
-function season(dt) {
-  const md = dt.m * 100 + dt.d;
-  if (md >= 204 && md < 505) return '春';
-  if (md >= 505 && md < 807) return '夏';
-  if (md >= 807 && md < 1107) return '秋';
-  return '冬';
-}
-function chars(s) {
-  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-    return Array.from(new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(s), x => x.segment);
-  }
-  return Array.from(s);
-}
-const RE = {
-  hira: /\p{Script=Hiragana}/u,
-  kata: /\p{Script=Katakana}/u,
-  kanji: /\p{Script=Han}/u,
-  half: /[0-9]/,
-  full: /[０-９]/,
+const $ = s => document.querySelector(s);
+const big = n => {
+  const t = Math.floor(n/1e12), o = Math.floor(n%1e12/1e8), m = Math.floor(n%1e8/1e4), e = n%1e4;
+  let s = '';
+  if (t) s += t.toLocaleString('ja-JP') + '兆';
+  if (o) s += o.toLocaleString('ja-JP') + '億';
+  if (m) s += m.toLocaleString('ja-JP') + '万';
+  if (e || !s) s += e.toLocaleString('ja-JP');
+  return s;
 };
-function digitSum(s) {
-  let t = 0;
-  for (const c of s) {
-    if (c >= '0' && c <= '9') t += c.charCodeAt(0) - 48;
-    else if (c >= '０' && c <= '９') t += c.charCodeAt(0) - 0xFF10;
-  }
-  return t;
-}
-function kanjiCount(s) { return chars(s).filter(c => RE.kanji.test(c)).length; }
-// a palindrome of at least `min` characters that uses at least 2 different characters
-function hasPalindrome(s, min) {
-  const a = chars(s);
-  for (let i = 0; i < a.length; i++) {
-    for (let j = i + min - 1; j < a.length; j++) {
-      let ok = true;
-      for (let l = i, r = j; l < r; l++, r--) if (a[l] !== a[r]) { ok = false; break; }
-      if (ok && new Set(a.slice(i, j + 1)).size >= 2) return true;
-    }
-  }
-  return false;
-}
-const PLACE_NAMES = PREFS.flatMap(([p, caps]) => [p].concat(caps));
-// true when the occurrence of `word` at index i is only part of a longer place name (e.g. 津 in 大津)
-function insideLonger(s, i, word) {
-  for (const n of PLACE_NAMES) {
-    if (n.length <= word.length) continue;
-    let k = n.indexOf(word);
-    while (k !== -1) {
-      if (i - k >= 0 && s.startsWith(n, i - k)) return true;
-      k = n.indexOf(word, k + 1);
-    }
-  }
-  return false;
-}
-function prefWithCapital(s) {
-  for (const [pref, caps] of PREFS) {
-    let from = s.indexOf(pref);
-    while (from !== -1) {
-      // blank out the prefecture name so its own letters don't count as the capital
-      const rest = s.slice(0, from) + '\u0000'.repeat(pref.length) + s.slice(from + pref.length);
-      for (const c of caps) {
-        let i = rest.indexOf(c);
-        while (i !== -1) {
-          if (!insideLonger(rest, i, c)) return true;
-          i = rest.indexOf(c, i + 1);
-        }
-      }
-      from = s.indexOf(pref, from + 1);
-    }
-  }
-  return false;
-}
+const yen = n => big(n) + '円';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const WAFU = ['睦月','如月','弥生','卯月','皐月','水無月','文月','葉月','長月','神無月','霜月','師走'];
-const YOUBI = ['日','月','火','水','木','金','土'];
-const OLD_ERAS = ['明治','大正','昭和','平成'];
-const PATTERN_NAMES = ['A', 'B', 'C'];
-// difficulty knobs per pattern: digit-sum target, exact kanji count, max length
-const PARAMS = {
-  A: { T: 30, K: 20, L: 40 },
-  B: { T: 40, K: 16, L: 39 },
-  C: { T: 25, K: 20, L: 39 },
+let state = {pre:'jp', games:{}};
+const KEY = 'tsukaikire-v6';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} };
+const pre = () => PRESETS.find(p=>p.id===state.pre) || PRESETS[0];
+const TOTAL = () => pre().total;
+const gkey = () => state.pre;
+const game = () => (state.games[gkey()] ||= {o:{}});
+const owned = () => game().o;
+const spent = () => { const o = owned(); return ITEMS.reduce((a,it)=>a + (o[it.id]||0)*it.price, 0); };
+
+$('#presets').innerHTML = PRESETS.map(p=>`<button class="pre" type="button" data-pre="${p.id}" aria-pressed="false">${p.label}<small>${yen(p.total)}</small></button>`).join('');
+
+const used = new Set(['forbesjp','forbesworld', ...ITEMS.map(it=>it.src).filter(x=>x && x!=='-')]);
+const srcKeys = ['forbesjp','forbesworld', ...Object.keys(SRC).filter(k=>used.has(k) && !k.startsWith('forbes'))];
+$('#srcs').innerHTML = srcKeys.map(k=>`<li id="src-${k}"><a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a></li>`).join('');
+
+$('#shelf').innerHTML = ITEMS.map(it => `
+<article class="item${it.price>=1e10?' big':''}" id="it-${it.id}">
+  <div class="top"><div class="ico" style="--c:${it.c}"><svg aria-hidden="true"><use href="#${it.icon}"/></svg></div>
+  <div><div class="nm">${it.name}</div><div class="pr"><span class="tag">${it.src && it.src!=='-' ? `<a href="#src-${it.src}">出典</a>` : ''}</span>${yen(it.price)}</div></div></div>
+  <div class="own" id="own-${it.id}"></div>
+  <div class="cap">${it.cap===1 && it.capNote ? it.capNote : `上限 ${big(it.cap)}${it.unit}${it.capNote?`（${it.capNote}）`:''}`}</div>
+  <div class="ctl">
+    <button class="btn" type="button" data-act="sell" data-id="${it.id}">${it.kind==='eat'?'戻す':'売る'}</button>
+    <input type="number" inputmode="numeric" min="1" step="1" value="1" id="q-${it.id}" aria-label="${it.name}の個数">
+    <button class="btn buy" type="button" data-act="buy" data-id="${it.id}">買う</button>
+    <button class="btn mx" type="button" data-act="max" data-id="${it.id}" aria-label="${it.name}を買えるだけの数にする" title="買えるだけの数にする">最大</button>
+  </div>
+</article>`).join('');
+
+const getQ = id => { const v = Math.floor(Number($('#q-'+id).value)); return Number.isFinite(v) && v > 0 ? v : 0; };
+const toastEl = $('#toast'); let tt;
+const toast = msg => { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>toastEl.classList.remove('on'), 2800); };
+
+const pctText = p => p >= 100 ? '100%' : p === 0 ? '0%' : p < 0.0001 ? '0.0001%未満' : p < 1 ? p.toPrecision(2).replace(/0+$/,'') + '%' : (Math.floor(p*10)/10) + '%';
+let lastRem = null;
+
+const renderMix = () => {
+  const T = TOTAL(), s = spent(), left = T - s;
+  $('#mix').innerHTML = `<i style="width:${s>0?Math.max(s/T*100,0.6):0}%;background:#c8161d"></i>`;
+  $('#legend').innerHTML = `<li><span class="sw" style="background:#c8161d"></span>使った<b>${pctOf(s,T)}</b></li><li><span class="sw" style="background:${LEFT.color}"></span>使い残し<b>${pctOf(left,T)}</b></li>`;
 };
-function toHalf(str) { return str.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
-function toFull(str) { return String(str).replace(/[0-9]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0)); }
-const D = '[0-9０-９]', HY = '[-－‐−]';
-function numberRuns(s) { return (s.match(/[0-9０-９]+/g) || []).map(r => Number(toHalf(r))); }
-function dayNumber(dt) { return Math.floor(Date.UTC(dt.y, dt.m - 1, dt.d) / 864e5); }
-function patternFor(dt) { return PATTERN_NAMES[dayNumber(dt) % 3]; }
-function weekday(dt) { return new Date(Date.UTC(dt.y, dt.m - 1, dt.d)).getUTCDay(); }
+const LEFT = {color:'#cbbcb6'};
 
-function commonRules(dt) {
-  const eto = ETO[((dt.y - 4) % 12 + 12) % 12];
-  const reiwa = dt.y - 2018;
-  const reiwaRe = new RegExp('令和(' + reiwa + '|' + toFull(reiwa) + ')年');
-  return [
-    { text: '8文字以上にしてください。', test: s => chars(s).length >= 8 },
-    { text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
-    { text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
-    { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1。スマホでは、日本語キーボードで数字を打つと変換候補に全角が出ます。', test: s => RE.half.test(s) && RE.full.test(s) },
-    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]゙/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]゚/u.test(n); } },
-    { text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
-    { text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
-    { text: 'その都道府県の県庁所在地も含めてください。', hint: '都道府県名とは別に書いてください。「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
-    { text: '今年を和暦で含めてください。', hint: '例：平成〇年（数字は全角・半角どちらでも可）', test: s => reiwaRe.test(s) },
-  ];
-}
+const shareText = () => {
+  const o = owned(), T = TOTAL();
+  const top = ITEMS.filter(it=>o[it.id]).sort((a,b)=>o[b.id]*b.price - o[a.id]*a.price).slice(0,3);
+  const head = `${pre().share}${yen(T)}をもらったら`;
+  if (!top.length) return `${head}、あなたならどう使う？ #そのお金使い切れ`;
+  const list = top.map(it=>`${it.name.replace(/（.*?）/g,'')}を${big(o[it.id])}${it.unit}`).join('、');
+  const left = T - spent(), tail = left === 0 ? '1円残らず使い切った。' : `使い残しは${pctOf(left, T)}。`;
+  return `${head}、私ならこう使う。${list}。${tail}あなたならどう使う？ #そのお金使い切れ`;
+};
 
-function patternRules(name, dt) {
-  const { T, K, L } = PARAMS[name];
-  const sea = season(dt);
-  const sum = { text: '数字をすべて足すと、ちょうど' + T + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === T };
-  const kigo = { text: '今の季節の季語を含めてください。', test: s => KIGO[sea].some(w => s.includes(w)) };
-  const kanji = { text: '漢字をちょうど' + K + '文字にしてください。', hint: '「々」も漢字として数えます。', test: s => kanjiCount(s) === K };
-  const maxLen = { text: '全体を' + L + '文字以内にしてください。', test: s => chars(s).length <= L };
-  const maru = { text: '最後は句点「。」で終わらせてください。', test: s => s.endsWith('。') };
-  if (name === 'A') {
-    const dateKanji = kanjiNum(dt.m) + '月' + kanjiNum(dt.d) + '日';
-    return [
-      sum,
-      { text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。同じ文字だけの繰り返しは不可。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
-      { text: '今日の日付を漢数字で含めてください。', hint: '例：三月三日', test: s => s.includes(dateKanji) },
-      { text: '四字熟語を1つ含めてください。', test: s => YOJI.some(w => s.includes(w)) },
-      kigo, kanji,
-      { text: '郵便番号を「〒123-4567」の形で含めてください。', hint: '「〒」は「ゆうびん」と打って変換すると出ます。', test: s => new RegExp('〒' + D + '{3}' + HY + D + '{4}').test(s) },
-      maru, maxLen,
-    ];
+const update = () => {
+  const o = owned(), T = TOTAL(), s = spent(), rem = T - s, p = s/T*100;
+  document.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.pre===state.pre)));
+  $('#title').innerHTML = `<span class="nw">${yen(T)}、</span><span class="nw">使い切れ</span>`;
+  document.title = `${yen(T)}、使い切れ`;
+  $('#lead').textContent = pre().lead;
+  $('#rem').textContent = yen(rem);
+  $('#used').textContent = yen(s);
+  $('#pct').textContent = pctText(p);
+  $('#meter').style.width = (s>0 ? Math.max(p, 0.8) : 0) + '%';
+  $('#say').textContent = s === 0 ? '好きなものから買え' : rem === 0 ? '1円残らず使い切った' : `使い残し ${pctOf(rem, T)}`;
+  if (lastRem !== null && lastRem !== 0 && rem === 0) celebrate();
+  lastRem = rem;
+  renderMix();
+  const kuji = rem / 1e9;
+  $('#scale').textContent = rem >= 500
+    ? `残りで牛丼が${big(Math.floor(rem/500))}杯（でも1回100杯まで）。` + (kuji >= 1 ? `宝くじ1等・前後賞なら${big(Math.floor(kuji))}回分。` : '')
+    : '';
+  for (const it of ITEMS) {
+    const n = o[it.id]||0, q = getQ(it.id), card = $('#it-'+it.id);
+    $('#own-'+it.id).innerHTML = n ? `持っている数 <b>${big(n)}${it.unit}</b>（${yen(n*it.price)}）${n>=it.cap?'　<b>上限</b>':''}` : (it.price > T ? 'この金額では買えない' : '');
+    card.classList.toggle('has', n>0);
+    card.querySelector('[data-act=buy]').disabled = !q || q*it.price > rem || n + q > it.cap;
+    card.querySelector('[data-act=sell]').disabled = !q || q > n;
+    card.querySelector('[data-act=max]').disabled = it.price > rem || n >= it.cap;
   }
-  if (name === 'B') {
-    const youbi = YOUBI[weekday(dt)] + '曜日';
-    return [
-      sum,
-      { text: '九九の七の段の答えを、数字で含めてください。', hint: '例：7×2の答えなら「14」', test: s => numberRuns(s).some(n => n >= 7 && n <= 63 && n % 7 === 0) },
-      { text: '今日の曜日を漢字で含めてください。', hint: '例：月曜日', test: s => s.includes(youbi) },
-      { text: '「々」を使った言葉を含めてください。', hint: '例：「ひとびと」と打って変換すると「人々」になります。', test: s => /\p{Script=Han}々/u.test(s) },
-      kigo, kanji,
-      { text: '携帯電話番号を「090-1234-5678」の形で含めてください。', hint: '070・080・090のどれかで始めてください。', test: s => new RegExp('[0０][7-9７-９][0０]' + HY + D + '{4}' + HY + D + '{4}').test(s) },
-      { text: '最後は「！」で終わらせてください。', test: s => s.endsWith('！') || s.endsWith('!') },
-      maxLen,
-    ];
+  const rows = ITEMS.filter(it=>o[it.id]).sort((a,b)=>o[b.id]*b.price - o[a.id]*a.price);
+  $('#memo').innerHTML = rows.length
+    ? rows.map(it=>`<li><span>${it.name} × ${big(o[it.id])}${it.unit}</span><span>${yen(o[it.id]*it.price)}</span></li>`).join('') +
+      `<li class="tot"><span>合計</span><span>${yen(s)}</span></li><li><span>使い残し</span><span>${yen(rem)}</span></li>`
+    : '<li class="empty">まだ何も買っていません。</li>';
+  $('#done').hidden = rem !== 0;
+  const t = shareText();
+  $('#stext').textContent = t;
+  const pageUrl = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : '';
+  $('#xlink').href = 'https://x.com/intent/post?text=' + encodeURIComponent(t) + (pageUrl ? '&url=' + encodeURIComponent(pageUrl) : '');
+  save();
+};
+
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-pre]'); if (!b) return;
+  state.pre = b.dataset.pre; update();
+});
+$('#shelf').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const it = ITEMS.find(x=>x.id===b.dataset.id), o = owned(), q = getQ(it.id), n = o[it.id]||0;
+  if (b.dataset.act === 'buy') { if (q*it.price <= TOTAL() - spent() && n + q <= it.cap) o[it.id] = n + q; }
+  else if (b.dataset.act === 'sell') { if (q <= n) { o[it.id] = n - q; if (!o[it.id]) delete o[it.id]; toast(`${yen(it.price*q)}戻った`); } }
+  else { $('#q-'+it.id).value = Math.max(1, Math.min(it.cap - n, Math.floor((TOTAL() - spent())/it.price))); }
+  update();
+});
+$('#shelf').addEventListener('input', update);
+$('#copy').addEventListener('click', async () => {
+  try { const u = /github\.io$/.test(location.hostname) ? ' ' + location.origin + location.pathname : ''; await navigator.clipboard.writeText(shareText() + u); toast('コピーしました'); }
+  catch(e) { toast('コピーできませんでした。文章を選んでコピーしてください'); }
+});
+const dlg = $('#dlg');
+$('#reset').addEventListener('click', () => { dlg.hidden = false; $('#dlgNo').focus(); });
+$('#dlgNo').addEventListener('click', () => { dlg.hidden = true; });
+$('#dlgYes').addEventListener('click', () => {
+  state.games[gkey()] = {o:{}}; lastRem = null; dlg.hidden = true;
+  for (const it of ITEMS) $('#q-'+it.id).value = 1;
+  update(); window.scrollTo({top:0}); toast('最初の金額に戻しました');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dlg.hidden = true; });
+
+const celebrate = () => {
+  const box = $('#confetti'); box.innerHTML = '';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cols = ['#d9a520','#ffffff','#ffd75e','#f4b6b8'];
+    for (let i = 0; i < 50; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random()*100 + '%'; p.style.background = cols[i%4];
+      p.style.animationDuration = (2 + Math.random()*2) + 's'; p.style.animationDelay = (Math.random()*0.8) + 's';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 5000);
   }
-  const wafu = WAFU[dt.m - 1];
-  return [
-    sum,
-    { text: '5文字以上の回文を含めてください。', hint: '同じ文字だけの繰り返しは不可。例：「たけやぶやけた」', test: s => hasPalindrome(s, 5) },
-    { text: '今月を和風月名で含めてください。', hint: '例：1月なら「睦月」', test: s => s.includes(wafu) },
-    { text: '令和以外の元号を2つ含めてください。', hint: '明治・大正・昭和・平成から', test: s => OLD_ERAS.filter(e => s.includes(e)).length >= 2 },
-    kigo, kanji,
-    { text: '今年の西暦を、4桁の数字で含めてください。', hint: '全角・半角どちらでもかまいません。', test: s => toHalf(s).includes(String(dt.y)) },
-    maru, maxLen,
-  ];
-}
-
-function makeRules(now) {
-  const dt = jpDate(now);
-  const name = patternFor(dt);
-  const rules = commonRules(dt).concat(patternRules(name, dt));
-  rules.pattern = name;
-  rules.dayKey = dt.y + '-' + dt.m + '-' + dt.d;
-  rules.dateLabel = dt.m + '月' + dt.d + '日';
-  return rules;
-}
-/* ==== RULES:END ==== */
-
-(function () {
-  if (typeof document === 'undefined') return;
-  const $ = id => document.getElementById(id);
-  const pw = $('pw'), pw2 = $('pw2'), rulesEl = $('rules'), meters = $('meters');
-  const confirmBox = $('confirmBox'), submit = $('submit');
-  const KEY = 'jp-password-game-v1';
-  let rules = makeRules();
-  let revealed = 0;          // number of rules shown
-  let composing = false;
-  let startedAt = null;
-  let finished = false;
-
-  function load() {
-    try {
-      const st = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (st && !st.finished && st.dayKey === rules.dayKey) {
-        pw.value = st.pw || '';
-        revealed = st.revealed || 0;
-        startedAt = st.startedAt || null;
-      }
-    } catch (e) {}
-  }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ pw: pw.value, revealed, startedAt, finished, dayKey: rules.dayKey })); } catch (e) {}
-  }
-  function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
-
-  function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-
-  function evaluate() {
-    const s = pw.value;
-    if (s.length && !startedAt) startedAt = Date.now();
-    if (s.length && revealed === 0) revealed = 1;
-    // reveal next rules while everything shown passes
-    const before = revealed;
-    let res = rules.map(r => r.test(s));
-    while (revealed > 0 && revealed < rules.length && res.slice(0, revealed).every(Boolean)) revealed++;
-    const shown = rules.slice(0, revealed).map((r, i) => ({ r, i, ok: res[i] }));
-    // failing first (newest on top), then passing (newest on top)
-    const order = shown.filter(x => !x.ok).reverse().concat(shown.filter(x => x.ok).reverse());
-    rulesEl.innerHTML = order.map(({ r, i, ok }) =>
-      '<li class="rule ' + (ok ? 'ok' : 'ng') + (i >= before || (before === 1 && revealed === 1 && i === 0 && s.length <= 1) ? ' new' : '') + '" data-i="' + i + '">' +
-      '<div class="rule-head">' + (i === revealed - 1 && revealed > 1 ? '<span class="badge-new">NEW</span>' : '') + (ok ? '✓ 条件' : '※ 条件') + (i + 1) + (ok ? '' : '　入力内容に誤りがあります') + '</div>' +
-      '<p class="rule-text">' + esc(r.text) + '</p>' +
-      (r.hint ? '<p class="rule-hint">' + esc(r.hint) + '</p>' : '') + '</li>').join('');
-
-    // meters, only for rules already revealed
-    const n = chars(s).length;
-    const m = ['<span>文字数 <b>' + n + '</b></span>'];
-    if (revealed >= 10) m.push('<span>数字の合計 <b>' + digitSum(s) + '</b></span>');
-    if (revealed >= 15) m.push('<span>漢字 <b>' + kanjiCount(s) + '</b>文字</span>');
-    meters.innerHTML = s.length ? m.join('') : '';
-
-    const allOk = revealed === rules.length && res.every(Boolean);
-    confirmBox.hidden = !allOk;
-    submit.disabled = !(allOk && pw2.value === s);
-    save();
-  }
-
-  pw.addEventListener('compositionstart', () => { composing = true; });
-  pw.addEventListener('compositionend', () => { composing = false; evaluate(); });
-  pw.addEventListener('input', () => { if (!composing) evaluate(); });
-  pw2.addEventListener('paste', e => {
-    e.preventDefault();
-    $('confirmNote').textContent = '※確認用パスワードは貼り付けできません。お手数ですが、手入力してください。';
+  toast('1円残らず使い切った！');
+};
+const pageUrl = () => /github\.io$/.test(location.hostname) ? location.origin + location.pathname : '';
+const iconImg = it => new Promise(res => {
+  const sym = document.getElementById(it.icon); if (!sym) return res(null);
+  const body = sym.innerHTML.split('var(--c)').join(it.c).split('var(--gold)').join('#d9a520');
+  const img = new Image(); img.onload = () => res(img); img.onerror = () => res(null);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sym.getAttribute('viewBox')}" width="96" height="96">${body}</svg>`);
+});
+const fit = (ctx, s, w) => { if (ctx.measureText(s).width <= w) return s; while (s.length > 1 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; };
+const makeImage = async () => {
+  try { await Promise.all([document.fonts.load('40px "Dela Gothic One"'), document.fonts.load('700 28px "Zen Kaku Gothic New"')]); } catch(e) {}
+  const W = 1200, H = 675, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), o = owned(), T = TOTAL(), s = spent(), rem = T - s, p = s/T*100;
+  const D = '"Dela Gothic One","Hiragino Sans",sans-serif', B = '"Zen Kaku Gothic New","Hiragino Sans",sans-serif';
+  c.fillStyle = '#c8161d'; c.fillRect(0, 0, W, H);
+  c.lineCap = 'round'; c.lineWidth = 8;
+  try {
+    const g = document.getElementById('goose').cloneNode(true); g.setAttribute('xmlns','http://www.w3.org/2000/svg'); g.setAttribute('width','320'); g.setAttribute('height','260');
+    g.querySelectorAll('.spark path').forEach(p => p.setAttribute('opacity','.9'));
+    const gi = await new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(g)); });
+    c.drawImage(gi, 950, 6, 210, 184);
+  } catch(e) {}
+  c.globalAlpha = 1; c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
+  c.font = `28px ${D}`; c.fillText('そのお金、使い切れ', 60, 70);
+  c.fillStyle = '#ffd9d2'; c.font = `700 24px ${B}`;
+  c.fillText(fit(c, `${pre().label}の資産 ${yen(T)}をもらったら`, 820), 60, 112);
+  c.fillStyle = '#fff'; c.font = `62px ${D}`; c.fillText('私ならこう使う', 60, 188);
+  const sp = spent(), left = T - sp, bx = 60, bw = W-120, by = 214, bh = 30;
+  c.save(); c.beginPath(); c.roundRect(bx, by, bw, bh, 8); c.clip();
+  c.fillStyle = LEFT.color; c.fillRect(bx, by, bw, bh);
+  c.fillStyle = '#ffd75e'; c.fillRect(bx, by, sp > 0 ? Math.max(sp/T*bw, 4) : 0, bh);
+  c.restore();
+  c.font = `700 21px ${B}`; c.fillStyle = '#fff';
+  c.fillText(`使った ${pctOf(sp,T)}　使い残し ${pctOf(left,T)}`, bx, by+62);
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(40, 300, W-80, 278, 20); c.fill();
+  c.fillStyle = '#6b5753'; c.font = `700 22px ${B}`; c.fillText('私の買い物', 72, 338);
+  const top = ITEMS.filter(it=>o[it.id]).sort((a,b)=>o[b.id]*b.price - o[a.id]*a.price).slice(0,3);
+  const imgs = await Promise.all(top.map(iconImg));
+  top.forEach((it, i) => {
+    const y = 356 + i*72;
+    c.fillStyle = '#fbf1ee'; c.beginPath(); c.roundRect(72, y, 60, 60, 12); c.fill();
+    if (imgs[i]) c.drawImage(imgs[i], 78, y+6, 48, 48);
+    c.fillStyle = '#1e1414'; c.font = `700 27px ${B}`; c.fillText(fit(c, it.name, 600), 152, y+40);
+    c.fillStyle = '#a50f16'; c.font = `28px ${D}`; c.textAlign = 'right'; c.fillText(fit(c, `${big(o[it.id])}${it.unit}`, 330), W-72, y+42); c.textAlign = 'left';
   });
-  pw2.addEventListener('drop', e => e.preventDefault());
-  pw2.addEventListener('input', evaluate);
-  pw2.addEventListener('compositionend', evaluate);
+  if (!top.length) { c.fillStyle = '#6b5753'; c.font = `700 28px ${B}`; c.fillText('まだ何も買っていない', 72, 450); }
+  c.fillStyle = '#fff'; c.font = `30px ${D}`; c.fillText('あなたならどう使う？', 60, 634);
+  const u = pageUrl().replace(/^https?:\/\//, '');
+  if (u) { c.font = `700 22px ${B}`; c.fillStyle = '#ffd9d2'; c.textAlign = 'right'; c.fillText(fit(c, u, 560), W-60, 630); c.textAlign = 'left'; }
+  return cv;
+};
+const imgdlg = $('#imgdlg'); let imgBlob = null, imgUrl = null;
+$('#mkimg').addEventListener('click', async () => {
+  const b = $('#mkimg'); b.disabled = true;
+  try {
+    const cv = await makeImage();
+    imgBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    if (imgUrl) URL.revokeObjectURL(imgUrl);
+    imgUrl = URL.createObjectURL(imgBlob);
+    $('#imgout').src = imgUrl; $('#imgSave').href = imgUrl;
+    const f = new File([imgBlob], 'tsukaikire.png', {type:'image/png'});
+    $('#imgShare').hidden = !(navigator.canShare && navigator.canShare({files:[f]}));
+    imgdlg.hidden = false; $('#imgClose').focus();
+  } catch(e) { toast('画像を作れませんでした'); }
+  b.disabled = false;
+});
+$('#imgShare').addEventListener('click', async () => {
+  try { await navigator.share({files:[new File([imgBlob], 'tsukaikire.png', {type:'image/png'})], text: shareText() + (pageUrl() ? ' ' + pageUrl() : '')}); }
+  catch(e) { if (e && e.name !== 'AbortError') toast('共有できませんでした。画像を保存してください'); }
+});
+$('#imgClose').addEventListener('click', () => { imgdlg.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') imgdlg.hidden = true; });
 
-  function fmt(ms) {
-    const t = Math.max(0, Math.round(ms / 1000));
-    const h = Math.floor(t / 3600), mi = Math.floor(t % 3600 / 60), se = t % 60;
-    return (h ? h + '時間' : '') + mi + '分' + String(se).padStart(2, '0') + '秒';
+const start = data => {
+  let d = data && data.games ? data : null;
+  if (!d) { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.games) d = v; } catch(e) {} }
+  if (d) state = {pre: PRESETS.some(p=>p.id===d.pre) ? d.pre : 'jp', games: d.games || {}};
+  for (const [gk, g] of Object.entries(state.games)) {
+    if (!g || typeof g.o !== 'object') { delete state.games[gk]; continue; }
+    for (const k of Object.keys(g.o)) { const it = ITEMS.find(x=>x.id===k); if (!it || !(g.o[k] > 0)) delete g.o[k]; else g.o[k] = Math.min(Math.floor(g.o[k]), it.cap); }
   }
-
-  // ---- result image (1200x630, drawn on a canvas) ----
-  function wrapLines(ctx, text, maxW, maxLines) {
-    const lines = []; let line = '';
-    for (const ch of Array.from(text)) {
-      if (ctx.measureText(line + ch).width > maxW) { lines.push(line); line = ch; } else line += ch;
-    }
-    if (line) lines.push(line);
-    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…'; }
-    return lines;
-  }
-  function makeResultImage(r, getText) {
-    const W = 1200, H = 630, c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const g = c.getContext('2d');
-    const F = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif';
-    const navy = '#1f3a5f', ink = '#1d2433', muted = '#5b6577';
-    const tone = r.success ? '#2f7d4f' : '#c0392b';
-    g.fillStyle = '#eef1f5'; g.fillRect(0, 0, W, H);
-    g.fillStyle = navy; g.fillRect(0, 0, W, 84);
-    g.fillStyle = '#fff'; g.font = '700 32px ' + F; g.textBaseline = 'middle';
-    g.fillText('かんたん会員サービス', 48, 43);
-    g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録', W - 48, 43); g.textAlign = 'left';
-    // card
-    g.fillStyle = '#fff'; g.strokeStyle = '#cfd6df'; g.lineWidth = 2;
-    g.beginPath(); g.roundRect ? g.roundRect(48, 112, W - 96, 470, 12) : g.rect(48, 112, W - 96, 470); g.fill(); g.stroke();
-    g.fillStyle = tone; g.fillRect(48, 112, 10, 470);
-    g.textBaseline = 'alphabetic';
-    g.fillStyle = muted; g.font = '26px ' + F;
-    g.fillText('新規会員登録の結果', 96, 172);
-    g.fillStyle = tone; g.font = '800 76px ' + F;
-    g.fillText(r.success ? 'パスワード登録 完了' : 'パスワード登録 失敗', 96, 262);
-    g.fillStyle = ink; g.font = '700 50px ' + F;
-    g.fillText(r.success ? '全' + r.total + '条件をクリア' : '条件 ' + r.reached + ' / ' + r.total + ' で力尽きました', 96, 350);
-    g.font = '30px ' + F; g.fillStyle = ink;
-    const detail = r.success ? '所要時間 ' + r.time : (r.stuckLabel ? '敗因：' + r.stuckLabel : '経過時間 ' + r.time);
-    wrapLines(g, detail, W - 96 - 300, 2).forEach((ln, i) => g.fillText(ln, 96, 418 + i * 44));
-    // stamp
-    g.save(); g.translate(W - 210, 330); g.rotate(-0.21);
-    g.strokeStyle = tone; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 78, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = tone; g.font = '800 64px ' + F; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(r.success ? '完了' : '失敗', 0, 4);
-    g.restore();
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.strokeStyle = '#e3e7ed'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, 512); g.lineTo(W - 96, 512); g.stroke();
-    g.fillStyle = navy; g.font = '700 30px ' + F; g.fillText('パスワードを設定してください。', 96, 556);
-    g.fillStyle = muted; g.font = '24px ' + F; g.textAlign = 'right';
-    g.fillText(r.success ? 'あなたはクリアできますか？' : 'あなたは何番まで行けますか？', W - 96, 556);
-    const img = $('shareImg'), save = $('imgSave'), btn = $('imgShareBtn');
-    img.src = c.toDataURL('image/png');
-    save.href = img.src;
-    btn.hidden = true;
-    if (c.toBlob && navigator.canShare) {
-      c.toBlob(blob => {
-        if (!blob) return;
-        const file = new File([blob], 'password-game-result.png', { type: 'image/png' });
-        try {
-          if (!navigator.canShare({ files: [file] })) return;
-        } catch (e) { return; }
-        btn.hidden = false;
-        btn.onclick = () => { navigator.share({ files: [file], text: getText() }).catch(() => {}); };
-      }, 'image/png');
-    }
-  }
-
-  function showResult(success) {
-    finished = true;
-    const elapsed = startedAt ? Date.now() - startedAt : 0;
-    const reached = Math.max(revealed, 1);
-    const s0 = pw.value;
-    const failing = rules.slice(0, revealed).map((r, i) => ({ r, i })).filter(x => !x.r.test(s0));
-    const stuck = failing.length ? failing[failing.length - 1] : null;
-    const stuckLabel = stuck ? '条件' + (stuck.i + 1) + '「' + stuck.r.text.replace(/。$/, '') + '」'
-      : (revealed === rules.length ? '確認用パスワードの入力' : '');
-    $('play').hidden = true;
-    $('result').hidden = false;
-    document.querySelectorAll('#steps li').forEach((li, i) => {
-      li.className = success ? (i < 2 ? 'done' : 'on') : (i === 0 ? 'done' : (i === 1 ? 'on' : ''));
-    });
-    $('resultTitle').textContent = success ? '登録が完了しました' : '登録を中止しました';
-    $('resultLead').textContent = success
-      ? 'ご登録のメールアドレスに確認メールをお送りしました（実際には送りません）。'
-      : '入力内容は保存されていません。またのご利用をお待ちしております。';
-    $('resultPw').textContent = pw.value || '（未入力）';
-    $('resultStat').innerHTML = success
-      ? '所要時間 <b>' + fmt(elapsed) + '</b>'
-      : '到達した条件 <b>' + reached + '</b> / ' + rules.length + '　経過時間 <b>' + fmt(elapsed) + '</b>' +
-        (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '');
-    const updateShare = () => {
-      let text = success
-        ? '「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-        : '「パスワードを設定してください。」で、条件' + reached + 'まで粘って登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
-      text += success ? '\nあなたはクリアできますか？' : '\nあなたは何番まで行けますか？';
-      if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
-      const url = location.href.split('#')[0];
-      shareText = text + '\n' + url;
-      $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
-    };
-    let shareText = '';
-    $('includePw').onchange = updateShare;
-    updateShare();
-    makeResultImage({ success, reached, total: rules.length, stuckLabel, time: fmt(elapsed), dateLabel: rules.dateLabel }, () => shareText);
-    clearSave();
-    window.scrollTo(0, 0);
-  }
-
-  submit.addEventListener('click', () => { if (!submit.disabled) showResult(true); });
-  $('giveup').addEventListener('click', () => showResult(false));
-  $('again').addEventListener('click', () => {
-    pw.value = ''; pw2.value = ''; revealed = 0; startedAt = null; finished = false;
-    rules = makeRules();
-    $('result').hidden = true; $('play').hidden = false;
-    document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i === 0 ? 'done' : (i === 1 ? 'on' : ''); });
-    clearSave(); evaluate(); pw.focus();
-  });
-
-  load();
-  evaluate();
-})();
+  if (spent() > TOTAL()) state.games[gkey()] = {o:{}};
+  update();
+};
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
 </script>
 </body>
 </html>

@@ -412,6 +412,32 @@ function makeRules(now) {
   rules.dateLabel = dt.m + '月' + dt.d + '日';
   return rules;
 }
+// ---- X post text ----
+// X counts most CJK characters as 2 and any URL as 23; the limit is 280.
+const X_LIMIT = 280, X_URL = 23;
+function xWeight(s) {
+  let n = 0;
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    n += (c <= 4351 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247)) ? 1 : 2;
+  }
+  return n;
+}
+const SHARE_TAGS = ['#パスワードを設定してください', '#ブラウザゲーム', '#パスワードゲーム', '#無料ゲーム', '#暇つぶし'];
+// Builds the post body (without the URL) so that body + newline + URL fits in one post.
+// Drops tags from the end first, then shortens the password, then the failure reason.
+function buildShareText({ head, stuck, challenge, password }) {
+  const budget = X_LIMIT - X_URL - 1;
+  let tags = SHARE_TAGS.slice(), pwd = password || '', why = stuck || '';
+  const cut = (s, n) => Array.from(s).slice(0, Math.max(0, n)).join('') + '…';
+  const compose = () => [head, why && '敗因：' + why, challenge, pwd && 'パスワード：' + pwd, tags.join(' ')].filter(Boolean).join('\n');
+  let text = compose();
+  while (xWeight(text) > budget && tags.length > 1) { tags.pop(); text = compose(); }
+  while (xWeight(text) > budget && pwd) { const a = Array.from(pwd.replace(/…$/, '')); pwd = a.length > 1 ? cut(a.join(''), a.length - 2) : ''; text = compose(); }
+  while (xWeight(text) > budget && why) { const a = Array.from(why.replace(/…$/, '')); why = a.length > 1 ? cut(a.join(''), a.length - 2) : ''; text = compose(); }
+  while (xWeight(text) > budget && tags.length) { tags.pop(); text = compose(); }
+  return text;
+}
 /* ==== RULES:END ==== */
 
 (function () {
@@ -763,12 +789,15 @@ function makeRules(now) {
         (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '')) +
       '<br>' + stats.tries + '回目の挑戦・自己ベスト ' + (stats.best >= 99 ? 'クリア' : '条件' + stats.best);
     const updateShare = () => {
-      let text = success
-        ? '「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-        : '「パスワードを設定してください。」で、条件' + reached + '/' + rules.length + 'まで粘って登録をあきらめました' + (shareStuck ? '\n敗因：' + shareStuck : '');
-      text += success ? '\nあなたはクリアできますか？' : '\nあなたは何番まで行けますか？';
-      if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
-      const url = location.href.split('#')[0];
+      const text = buildShareText({
+        head: success
+          ? '「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
+          : '「パスワードを設定してください。」で、条件' + reached + '/' + rules.length + 'まで粘って登録をあきらめました',
+        stuck: success ? '' : shareStuck,
+        challenge: success ? 'あなたはクリアできますか？' : 'あなたは何番まで行けますか？',
+        password: $('includePw').checked ? pw.value : '',
+      });
+      const url = SITE_URL;
       shareText = text + '\n' + url;
       $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
     };

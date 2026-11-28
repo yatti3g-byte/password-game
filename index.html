@@ -100,6 +100,7 @@
   .rule.ok { border-color: #b8dcc5; border-left-color: var(--ok); background: var(--ok-bg); }
   .rule.ng { border-color: #f0c4bf; border-left-color: var(--ng); background: var(--ng-bg); }
   .rule-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .badge-new { background: #e8a400; color: #fff; font-size: 11px; padding: 0 6px; border-radius: 3px; letter-spacing: .04em; }
   .rule.ok .rule-head { color: var(--ok); }
   .rule.ng .rule-head { color: var(--ng); }
   .rule-text { margin: 2px 0 0; font-size: 15px; }
@@ -178,7 +179,8 @@
       <p id="resultLead" class="stat"></p>
       <div class="done-pw" id="resultPw"></div>
       <p class="stat" id="resultStat"></p>
-      <label class="chk"><input type="checkbox" id="includePw"> シェアにパスワードを含める</label><br>
+      <label class="chk"><input type="checkbox" id="includePw"> シェアにパスワードを含める</label>
+      <p class="note" style="margin-top:2px">※ゲーム内で作ったパスワードです。実際に使っているパスワードは共有しないでください。</p>
       <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェアする</a>
       <p><button class="btn-link" id="again" type="button">最初からやり直す</button></p>
     </div>
@@ -280,12 +282,32 @@ function hasPalindrome(s, min) {
   }
   return false;
 }
+const PLACE_NAMES = PREFS.flatMap(([p, caps]) => [p].concat(caps));
+// true when the occurrence of `word` at index i is only part of a longer place name (e.g. 津 in 大津)
+function insideLonger(s, i, word) {
+  for (const n of PLACE_NAMES) {
+    if (n.length <= word.length) continue;
+    let k = n.indexOf(word);
+    while (k !== -1) {
+      if (i - k >= 0 && s.startsWith(n, i - k)) return true;
+      k = n.indexOf(word, k + 1);
+    }
+  }
+  return false;
+}
 function prefWithCapital(s) {
   for (const [pref, caps] of PREFS) {
     let from = s.indexOf(pref);
     while (from !== -1) {
-      const rest = s.slice(0, from) + '\u0000' + s.slice(from + pref.length);
-      if (caps.some(c => rest.includes(c))) return true;
+      // blank out the prefecture name so its own letters don't count as the capital
+      const rest = s.slice(0, from) + '\u0000'.repeat(pref.length) + s.slice(from + pref.length);
+      for (const c of caps) {
+        let i = rest.indexOf(c);
+        while (i !== -1) {
+          if (!insideLonger(rest, i, c)) return true;
+          i = rest.indexOf(c, i + 1);
+        }
+      }
       from = s.indexOf(pref, from + 1);
     }
   }
@@ -308,10 +330,10 @@ function makeRules(now) {
     { text: '数字を含めてください。', test: s => RE.half.test(s) || RE.full.test(s) },
     { text: 'ひらがな・カタカナ・漢字をすべて含めてください。', test: s => RE.hira.test(s) && RE.kata.test(s) && RE.kanji.test(s) },
     { text: '全角数字と半角数字を、両方含めてください。', hint: '例：１ と 1', test: s => RE.half.test(s) && RE.full.test(s) },
-    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return n.includes('゙') && n.includes('゚'); } },
+    { text: '濁音と半濁音の文字を、両方含めてください。', hint: '例：「が」と「ぱ」', test: s => { const n = s.normalize('NFD'); return /[\p{Script=Hiragana}\p{Script=Katakana}]\u3099/u.test(n) && /[\p{Script=Hiragana}\p{Script=Katakana}]\u309A/u.test(n); } },
     { text: '今年の干支を、漢字1文字で含めてください。', test: s => s.includes(eto) },
     { text: '都道府県名を「都・道・府・県」まで含めてください。', hint: '例：〇〇県', test: s => PREFS.some(([p]) => s.includes(p)) },
-    { text: 'その都道府県の県庁所在地も含めてください。', hint: '「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
+    { text: 'その都道府県の県庁所在地も含めてください。', hint: '都道府県名とは別に書いてください。「市」は付けても付けなくてもかまいません。', test: s => prefWithCapital(s) },
     { text: '今年を和暦で含めてください。', hint: '例：平成〇年（数字は全角・半角どちらでも可）', test: s => reiwaRe.test(s) },
     { text: '数字をすべて足すと、ちょうど' + DIGIT_TARGET + 'になるようにしてください。', hint: '全角・半角どちらの数字も数えます。漢数字は数えません。', test: s => digitSum(s) === DIGIT_TARGET },
     { text: '3文字以上の回文を含めてください。', hint: '上から読んでも下から読んでも同じ並び。例：「しんぶんし」', test: s => hasPalindrome(s, 3) },
@@ -368,7 +390,7 @@ function makeRules(now) {
     const order = shown.filter(x => !x.ok).reverse().concat(shown.filter(x => x.ok).reverse());
     rulesEl.innerHTML = order.map(({ r, i, ok }) =>
       '<li class="rule ' + (ok ? 'ok' : 'ng') + (i >= before || (before === 1 && revealed === 1 && i === 0 && s.length <= 1) ? ' new' : '') + '" data-i="' + i + '">' +
-      '<div class="rule-head">' + (ok ? '✓ 条件' : '※ 条件') + (i + 1) + (ok ? '' : '　入力内容に誤りがあります') + '</div>' +
+      '<div class="rule-head">' + (i === revealed - 1 && revealed > 1 ? '<span class="badge-new">NEW</span>' : '') + (ok ? '✓ 条件' : '※ 条件') + (i + 1) + (ok ? '' : '　入力内容に誤りがあります') + '</div>' +
       '<p class="rule-text">' + esc(r.text) + '</p>' +
       (r.hint ? '<p class="rule-hint">' + esc(r.hint) + '</p>' : '') + '</li>').join('');
 
@@ -406,6 +428,11 @@ function makeRules(now) {
     finished = true;
     const elapsed = startedAt ? Date.now() - startedAt : 0;
     const reached = Math.max(revealed, 1);
+    const s0 = pw.value;
+    const failing = rules.slice(0, revealed).map((r, i) => ({ r, i })).filter(x => !x.r.test(s0));
+    const stuck = failing.length ? failing[failing.length - 1] : null;
+    const stuckLabel = stuck ? '条件' + (stuck.i + 1) + '「' + stuck.r.text.replace(/。$/, '') + '」'
+      : (revealed === rules.length ? '確認用パスワードの入力' : '');
     $('play').hidden = true;
     $('result').hidden = false;
     document.querySelectorAll('#steps li').forEach((li, i) => {
@@ -418,11 +445,12 @@ function makeRules(now) {
     $('resultPw').textContent = pw.value || '（未入力）';
     $('resultStat').innerHTML = success
       ? '所要時間 <b>' + fmt(elapsed) + '</b>'
-      : '到達した条件 <b>' + reached + '</b> / ' + rules.length + '　経過時間 <b>' + fmt(elapsed) + '</b>';
+      : '到達した条件 <b>' + reached + '</b> / ' + rules.length + '　経過時間 <b>' + fmt(elapsed) + '</b>' +
+        (stuckLabel ? '<br>最後につまずいたのは ' + esc(stuckLabel) : '');
     const updateShare = () => {
       let text = success
         ? '「パスワードを設定してください。」でパスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-        : '「パスワードを設定してください。」で条件' + reached + 'まで粘って、登録をあきらめました';
+        : '「パスワードを設定してください。」で条件' + reached + 'まで粘って、登録をあきらめました' + (stuckLabel ? '\n敗因：' + stuckLabel : '');
       if ($('includePw').checked && pw.value) text += '\nパスワード：' + pw.value;
       const url = location.href.split('#')[0];
       $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);

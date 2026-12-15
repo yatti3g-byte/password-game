@@ -492,6 +492,7 @@ function buildShareText({ head, stuck, challenge, password }) {
   const $ = id => document.getElementById(id);
   const pw = $('pw'), pw2 = $('pw2'), rulesEl = $('rules'), meters = $('meters');
   const confirmBox = $('confirmBox'), submit = $('submit');
+  const initialCopyPostStatus = $('copyPostStatus').textContent;
   const KEY = 'jp-password-game-v1';
   let rules = makeRules();
   let revealed = 0;          // number of rules shown
@@ -737,7 +738,7 @@ function buildShareText({ head, stuck, challenge, password }) {
     g.fillStyle = navy; g.fillRect(0, 0, W, 84);
     g.fillStyle = '#fff'; g.font = '700 32px ' + F; g.textBaseline = 'middle';
     g.fillText('かんたん会員サービス', 48, 43);
-    g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録', W - 48, 43); g.textAlign = 'left';
+    g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録　' + r.dateLabel + '・パターン' + r.pattern, W - 48, 43); g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
     // card
     const cardTop = 108, cardH = 750;
@@ -746,9 +747,6 @@ function buildShareText({ head, stuck, challenge, password }) {
     // what happened, in one line a stranger can read
     g.fillStyle = muted; g.font = '26px ' + F;
     g.fillText('パスワードを作るだけのはずが、条件が' + r.total + '個も出てくる会員登録', 96, cardTop + 56);
-    g.textAlign = 'right'; g.font = '700 24px ' + F;
-    g.fillText(r.dateLabel + '・パターン' + r.pattern, W - 96, cardTop + 96);
-    g.textAlign = 'left';
     g.fillStyle = tone; g.font = '800 70px ' + F;
     g.fillText(r.success ? 'パスワード登録 完了' : 'パスワード登録 失敗', 96, cardTop + 140);
     g.fillStyle = ink; g.font = '700 44px ' + F;
@@ -810,6 +808,7 @@ function buildShareText({ head, stuck, challenge, password }) {
   }
 
   function showResult(success) {
+    $('copyPostStatus').textContent = initialCopyPostStatus;
     finished = true;
     const elapsed = startedAt ? Date.now() - startedAt : 0;
     const reached = Math.max(revealed, 1);
@@ -841,8 +840,8 @@ function buildShareText({ head, stuck, challenge, password }) {
     const updateShare = () => {
       const text = buildShareText({
         head: success
-          ? '全18条件クリア！' + rules.dateLabel + '・パターン' + rules.pattern + 'を突破しました（' + fmt(elapsed) + '）'
-          : rules.dateLabel + '・パターン' + rules.pattern + '、条件' + reached + '/' + rules.length + 'で力尽きました…',
+          ? '「パスワードを設定してください。」全' + rules.length + '条件クリア！' + rules.dateLabel + '・パターン' + rules.pattern + 'を突破しました（' + fmt(elapsed) + '）'
+          : '「パスワードを設定してください。」' + rules.dateLabel + '・パターン' + rules.pattern + '、条件' + reached + '/' + rules.length + 'で力尽きました…',
         stuck: success ? '' : shareStuck,
         challenge: success ? 'あなたも挑戦してみて！クリアできる？' : 'あなたは何番まで行ける？結果を投稿して教えて！',
         password: $('includePw').checked ? pw.value : '',
@@ -852,7 +851,10 @@ function buildShareText({ head, stuck, challenge, password }) {
       $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
     };
     let shareText = '';
-    $('includePw').onchange = updateShare;
+    $('includePw').onchange = () => {
+      $('copyPostStatus').textContent = initialCopyPostStatus;
+      updateShare();
+    };
     $('copyPostBtn').onclick = async () => {
       const status = $('copyPostStatus');
       try {

@@ -209,6 +209,8 @@
         <button class="share" id="imgShareBtn" type="button" hidden>画像付きでシェア</button>
         <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェアする</a>
       </div>
+      <p><button class="btn-link" id="copyPostBtn" type="button">投稿文をコピー</button></p>
+      <p class="note" id="copyPostStatus" role="status" aria-live="polite">投稿文にはゲームURLとハッシュタグが入ります。画像も一緒に投稿すると、結果が伝わりやすくなります。</p>
       <p><a class="btn-link" id="imgSave" href="#" download="password-game-result.png">結果画像を保存する</a></p>
       <p><button class="btn-link" id="again" type="button">最初からやり直す</button></p>
     </div>
@@ -468,7 +470,7 @@ function xWeight(s) {
   }
   return n;
 }
-const SHARE_TAGS = ['#パスワードを設定してください', '#ブラウザゲーム', '#パスワードゲーム', '#無料ゲーム', '#暇つぶし'];
+const SHARE_TAGS = ['#パスワードゲーム', '#ブラウザゲーム'];
 // Builds the post body (without the URL) so that body + newline + URL fits in one post.
 // Drops tags from the end first, then shortens the password, then the failure reason.
 function buildShareText({ head, stuck, challenge, password }) {
@@ -490,6 +492,7 @@ function buildShareText({ head, stuck, challenge, password }) {
   const $ = id => document.getElementById(id);
   const pw = $('pw'), pw2 = $('pw2'), rulesEl = $('rules'), meters = $('meters');
   const confirmBox = $('confirmBox'), submit = $('submit');
+  const initialCopyPostStatus = $('copyPostStatus').textContent;
   const KEY = 'jp-password-game-v1';
   let rules = makeRules();
   let revealed = 0;          // number of rules shown
@@ -735,7 +738,7 @@ function buildShareText({ head, stuck, challenge, password }) {
     g.fillStyle = navy; g.fillRect(0, 0, W, 84);
     g.fillStyle = '#fff'; g.font = '700 32px ' + F; g.textBaseline = 'middle';
     g.fillText('かんたん会員サービス', 48, 43);
-    g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録', W - 48, 43); g.textAlign = 'left';
+    g.font = '24px ' + F; g.textAlign = 'right'; g.fillText('新規会員登録　' + r.dateLabel + '・パターン' + r.pattern, W - 48, 43); g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
     // card
     const cardTop = 108, cardH = 750;
@@ -805,6 +808,7 @@ function buildShareText({ head, stuck, challenge, password }) {
   }
 
   function showResult(success) {
+    $('copyPostStatus').textContent = initialCopyPostStatus;
     finished = true;
     const elapsed = startedAt ? Date.now() - startedAt : 0;
     const reached = Math.max(revealed, 1);
@@ -836,10 +840,10 @@ function buildShareText({ head, stuck, challenge, password }) {
     const updateShare = () => {
       const text = buildShareText({
         head: success
-          ? '「パスワードを設定してください。」で、パスワードの登録に成功しました（所要時間 ' + fmt(elapsed) + '）'
-          : '「パスワードを設定してください。」で、条件' + reached + '/' + rules.length + 'まで粘って登録をあきらめました',
+          ? '「パスワードを設定してください。」全' + rules.length + '条件クリア！' + rules.dateLabel + '・パターン' + rules.pattern + 'を突破しました（' + fmt(elapsed) + '）'
+          : '「パスワードを設定してください。」' + rules.dateLabel + '・パターン' + rules.pattern + '、条件' + reached + '/' + rules.length + 'で力尽きました…',
         stuck: success ? '' : shareStuck,
-        challenge: success ? 'あなたはクリアできますか？' : 'あなたは何番まで行けますか？',
+        challenge: success ? 'あなたも挑戦してみて！クリアできる？' : 'あなたは何番まで行ける？結果を投稿して教えて！',
         password: $('includePw').checked ? pw.value : '',
       });
       const url = SITE_URL;
@@ -847,9 +851,34 @@ function buildShareText({ head, stuck, challenge, password }) {
       $('shareBtn').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
     };
     let shareText = '';
-    $('includePw').onchange = updateShare;
+    $('includePw').onchange = () => {
+      $('copyPostStatus').textContent = initialCopyPostStatus;
+      updateShare();
+    };
+    $('copyPostBtn').onclick = async () => {
+      const status = $('copyPostStatus');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(shareText);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = shareText;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          const copied = document.execCommand('copy');
+          temp.remove();
+          if (!copied) throw new Error('copy failed');
+        }
+        status.textContent = '投稿文をコピーしました。Xに貼り付けて、結果画像も添付してください。';
+      } catch (e) {
+        status.textContent = 'コピーできませんでした。Xでシェアするボタンをお使いください。';
+      }
+    };
     updateShare();
-    makeResultImage({ success, reached, total: rules.length, time: fmt(elapsed), items, stats }, () => shareText);
+    makeResultImage({ success, reached, total: rules.length, time: fmt(elapsed), items, stats, dateLabel: rules.dateLabel, pattern: rules.pattern }, () => shareText);
     clearSave();
     window.scrollTo(0, 0);
   }

@@ -15,6 +15,10 @@
 
 - `index.html`：ゲーム本体（HTML・CSS・JavaScriptを1ファイルにまとめています。外部ライブラリなし）
 
+## 更新日
+
+画面に関わる所を変えたら、`index.html` の「更新日」を作業した日（`YYYY-MM-DD`）に直します。公開中の画面が新しい版かを、スマホで確かめるためです。このリポジトリには自動の検査がないので、直し忘れに気をつけます。
+
 ## 公開方法（GitHub Pages）
 
 リポジトリの Settings → Pages で、Source を「Deploy from a branch」、Branch を `main` / `/ (root)` にして保存します。数分後に `https://<ユーザー名>.github.io/<リポジトリ名>/` で公開されます。
